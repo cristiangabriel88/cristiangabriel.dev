@@ -4,6 +4,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#FCFCFA">
 	<title>Light &amp; Matter</title>
 	<link rel="icon" type="image/svg+xml" href="light-and-matter/assets/favicon.svg">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -455,7 +456,6 @@
 		.hero-photo {
 			position: relative;
 			aspect-ratio: 3/4;
-			overflow: hidden;
 			border-radius: var(--radius);
 			background: var(--panel)
 		}
@@ -477,7 +477,8 @@
 			border: 0;
 			background: none;
 			cursor: pointer;
-			overflow: hidden
+			overflow: hidden;
+			border-radius: inherit
 		}
 
 		.hero-open:focus-visible {
@@ -526,19 +527,84 @@
 			cursor: grabbing
 		}
 
-		.hero-photo .photo-tag {
-			z-index: 2;
-			pointer-events: none
-		}
-
-		.hero-photo .photo-tag span {
-			display: inline-block;
-			transition: opacity .45s var(--ease), transform .45s var(--ease)
-		}
-
-		.hero-photo .photo-tag.swap span {
+		/* discreet arrows that surface on hover to leaf through the hero */
+		.hero-arrow {
+			-webkit-appearance: none;
+			appearance: none;
+			position: absolute;
+			top: 50%;
+			z-index: 3;
+			display: grid;
+			place-items: center;
+			width: 38px;
+			height: 38px;
+			margin-top: -19px;
+			padding: 0;
+			border-radius: 99px;
+			border: 1px solid rgba(252, 252, 250, .55);
+			background: rgba(252, 252, 250, .62);
+			-webkit-backdrop-filter: blur(6px);
+			backdrop-filter: blur(6px);
+			color: var(--ink);
+			font-size: 15px;
+			line-height: 1;
+			cursor: pointer;
 			opacity: 0;
-			transform: translateY(4px)
+			transition: opacity .35s var(--ease), transform .35s var(--ease), background .3s var(--ease)
+		}
+
+		/* outside the photograph, either side of it */
+		.hero-arrow.prev {
+			right: calc(100% + 12px);
+			transform: translateX(6px)
+		}
+
+		.hero-arrow.next {
+			left: calc(100% + 12px);
+			transform: translateX(-6px)
+		}
+
+		/* bridge the gap to the photograph so the arrow stays up on the way over */
+		.hero-arrow::after {
+			content: "";
+			position: absolute;
+			inset: -12px
+		}
+
+		/* too little margin on the right: back inside the photograph */
+		@media (max-width:1100px) {
+			.hero-arrow.prev {
+				right: auto;
+				left: 12px;
+				transform: translateX(-6px)
+			}
+
+			.hero-arrow.next {
+				left: auto;
+				right: 12px;
+				transform: translateX(6px)
+			}
+		}
+
+		.hero-photo:hover .hero-arrow,
+		.hero-arrow:focus-visible {
+			opacity: 1;
+			transform: none
+		}
+
+		.hero-arrow:hover {
+			background: rgba(252, 252, 250, .92)
+		}
+
+		.hero-arrow:focus-visible {
+			outline: 2px solid var(--ink);
+			outline-offset: 2px
+		}
+
+		@media (hover:none) {
+			.hero-arrow {
+				display: none
+			}
 		}
 
 		.photo-tag {
@@ -946,7 +1012,7 @@
 
 		.lb-panel {
 			position: relative;
-			width: min(1180px, calc(100vw - 2*var(--gutter)));
+			width: min(1180px, calc(100vw - 2*var(--gutter) - 128px));
 			height: min(780px, calc(100svh - 56px));
 			background: var(--paper);
 			border-radius: 22px;
@@ -1183,6 +1249,56 @@
 
 		.lb-close:hover {
 			border-color: var(--ink)
+		}
+
+		/* step to the previous / next lamp: arrows in the margin outside the panel */
+		.lb-piece {
+			-webkit-appearance: none;
+			appearance: none;
+			position: absolute;
+			top: 50%;
+			z-index: 2;
+			display: grid;
+			place-items: center;
+			width: 48px;
+			height: 48px;
+			margin-top: -24px;
+			padding: 0;
+			border-radius: 99px;
+			border: 1px solid rgba(252, 252, 250, .4);
+			background: rgba(252, 252, 250, .14);
+			color: var(--paper);
+			font-size: 18px;
+			line-height: 1;
+			cursor: pointer;
+			opacity: 0;
+			transition: opacity .55s var(--ease), background .3s var(--ease), color .3s var(--ease), transform .3s var(--ease)
+		}
+
+		.lb-piece.prev {
+			left: max(8px, calc((100vw - min(1180px, calc(100vw - 2*var(--gutter) - 128px))) / 2 - 60px))
+		}
+
+		.lb-piece.next {
+			right: max(8px, calc((100vw - min(1180px, calc(100vw - 2*var(--gutter) - 128px))) / 2 - 60px))
+		}
+
+		.lb.open .lb-piece {
+			opacity: 1
+		}
+
+		.lb-piece:hover {
+			background: var(--paper);
+			color: var(--ink)
+		}
+
+		.lb-piece:active {
+			transform: scale(.94)
+		}
+
+		.lb-piece:focus-visible {
+			outline: 2px solid var(--paper);
+			outline-offset: 2px
 		}
 
 		/* ---------- focus ---------- */
@@ -1551,17 +1667,79 @@
 		}
 
 		@media (max-width:820px) {
+
+			/* on a phone the deck is a sheet: it rises from the bottom edge and can be pulled back down */
+			.lb {
+				place-items: end center
+			}
+
 			.lb-panel {
 				width: 100vw;
-				height: 100svh;
-				border-radius: 0;
+				height: calc(100svh - env(safe-area-inset-top, 0px) - 10px);
+				border-radius: 26px 26px 0 0;
 				grid-template-columns: 1fr;
-				grid-template-rows: minmax(0, 58%) minmax(0, 42%)
+				grid-template-rows: minmax(0, 58%) minmax(0, 42%);
+				opacity: 1;
+				transform: translateY(100%);
+				transform-origin: 50% 0;
+				transition: transform .56s cubic-bezier(.32, .72, 0, 1), filter .56s cubic-bezier(.32, .72, 0, 1), border-radius .56s cubic-bezier(.32, .72, 0, 1);
+				box-shadow: 0 -12px 40px -24px rgba(0, 0, 0, .45)
+			}
+
+			.lb.open .lb-panel {
+				transform: none
+			}
+
+			/* the grabber */
+			.lb-panel::before {
+				content: "";
+				position: absolute;
+				z-index: 6;
+				top: 7px;
+				left: 50%;
+				width: 38px;
+				height: 5px;
+				margin-left: -19px;
+				border-radius: 99px;
+				background: rgba(20, 24, 26, .2);
+				pointer-events: none
+			}
+
+			/* the specification sheet slides over it: the deck eases back behind */
+			.lb.open[inert] .lb-panel {
+				transform: scale(.94);
+				filter: brightness(.94)
+			}
+
+			/* following the finger while it is pulled down */
+			.lb.sheet-drag .lb-panel {
+				transform: translateY(var(--dy, 0px));
+				transition: none
+			}
+
+			.lb.sheet-drag .lb-scrim {
+				opacity: calc(1 - var(--dp, 0));
+				transition: none
+			}
+
+			.lb.sheet-drag .lb-piece {
+				opacity: calc(1 - var(--dp, 0) * 4);
+				transition: none
+			}
+
+			.lb-deck {
+				touch-action: none
 			}
 
 			.lb-info {
 				gap: 12px;
-				padding-bottom: 0
+				padding-bottom: 0;
+				overscroll-behavior: contain
+			}
+
+			/* the panel fills the screen here: photos are swiped, and the arrows at the foot step between lamps */
+			.lb-piece {
+				display: none
 			}
 
 			.lb-foot {
@@ -1673,31 +1851,103 @@
 			.hero-photo {
 				display: none
 			}
+
+			/* the collection as one swipeable row: the centred lamp full size, its neighbours eased back (scripted) */
+			.lots {
+				position: relative;
+				display: flex;
+				gap: 14px;
+				overflow-x: auto;
+				overflow-y: hidden;
+				scroll-snap-type: x mandatory;
+				overscroll-behavior-x: contain;
+				scrollbar-width: none;
+				margin-inline: calc(var(--gutter) * -1);
+				padding: 7vw 12vw 22px;
+				scroll-padding-inline: 12vw
+			}
+
+			.lots::-webkit-scrollbar {
+				display: none
+			}
+
+			.lot {
+				flex: 0 0 76vw;
+				scroll-snap-align: center
+			}
+
+			.lot .stack {
+				scale: var(--k, 1)
+			}
+
+			.lot .piece-meta {
+				opacity: var(--o, 1)
+			}
+
+			.lots-dots {
+				display: flex;
+				justify-content: center;
+				gap: 7px;
+				margin-top: 2px
+			}
+		}
+
+		/* page dots under the row of lamps, phone only */
+		.lots-dots {
+			display: none
+		}
+
+		.lots-dots button {
+			-webkit-appearance: none;
+			appearance: none;
+			position: relative;
+			width: 7px;
+			height: 7px;
+			padding: 0;
+			border: 0;
+			border-radius: 99px;
+			background: var(--rule-2);
+			cursor: pointer;
+			transition: width .45s cubic-bezier(.32, .72, 0, 1), background .3s var(--ease)
+		}
+
+		.lots-dots button::after {
+			content: "";
+			position: absolute;
+			inset: -10px -4px
+		}
+
+		.lots-dots button[aria-current="true"] {
+			width: 22px;
+			background: var(--ink)
+		}
+
+		/* a finger gets a soft press on what it touches */
+		@media (hover:none) {
+			.stack {
+				-webkit-touch-callout: none;
+				-webkit-user-select: none;
+				user-select: none;
+				transition: transform .4s cubic-bezier(.32, .72, 0, 1)
+			}
+
+			.stack:active {
+				transform: scale(.965);
+				transition-duration: .12s
+			}
+
+			.btn:active,
+			.lb-btn:active,
+			.lb-piece:active,
+			.fs-arrow:active {
+				transform: scale(.94)
+			}
 		}
 
 		/* arrow keys mean nothing to a finger */
 		@media (hover:none) and (pointer:coarse) {
 			.hint {
 				display: none
-			}
-		}
-
-		@media (prefers-reduced-motion:reduce) {
-			html {
-				scroll-behavior: auto
-			}
-
-			*,
-			*::before,
-			*::after {
-				animation-duration: .001ms !important;
-				animation-iteration-count: 1 !important;
-				transition-duration: .001ms !important
-			}
-
-			.rv {
-				opacity: 1;
-				transform: none
 			}
 		}
 	</style>
@@ -2082,14 +2332,51 @@
 		}
 
 		@media (max-width:820px) {
+
+			/* a sheet over the deck's sheet, a touch shorter so the deck shows behind it */
+			.fs {
+				place-items: end center
+			}
+
 			.fs-panel {
 				width: 100vw;
-				height: 100svh;
-				border-radius: 0;
+				height: calc(100svh - env(safe-area-inset-top, 0px) - 22px);
+				border-radius: 26px 26px 0 0;
 				grid-template-columns: 1fr;
 				grid-template-rows: auto;
 				overflow-y: auto;
-				overscroll-behavior: contain
+				overscroll-behavior: contain;
+				opacity: 1;
+				transform: translateY(100%);
+				transition: transform .56s cubic-bezier(.32, .72, 0, 1)
+			}
+
+			.fs.open .fs-panel {
+				transform: none
+			}
+
+			.fs-panel::before {
+				content: "";
+				position: absolute;
+				z-index: 6;
+				top: 7px;
+				left: 50%;
+				width: 38px;
+				height: 5px;
+				margin-left: -19px;
+				border-radius: 99px;
+				background: rgba(20, 24, 26, .2);
+				pointer-events: none
+			}
+
+			.fs.sheet-drag .fs-panel {
+				transform: translateY(var(--dy, 0px));
+				transition: none
+			}
+
+			.fs.sheet-drag .fs-scrim {
+				opacity: calc(1 - var(--dp, 0));
+				transition: none
 			}
 
 			.fs-gallery {
@@ -2126,7 +2413,8 @@
 			}
 
 			.fs-close {
-				position: fixed
+				position: fixed;
+				top: calc(env(safe-area-inset-top, 0px) + 34px)
 			}
 		}
 	</style>
@@ -2203,9 +2491,10 @@
 				</div>
 				<figure class="hero-photo hero-el" style="--d:2;margin:0">
 					<button class="hero-open" type="button" aria-label="The Arc · open 4 photographs"><img
-							src="light-and-matter/assets/arc/arc-lit.jpg"
-							alt="The Arc at night, the filament lit, throwing warm light across the wall"></button>
-					<figcaption class="photo-tag" id="hero-tag"><span>The Arc · Lit</span></figcaption>
+							src="light-and-matter/assets/arc/arc-glow.jpg"
+							alt="The Arc glowing on a coffee table in a cosy living room, a plant and a candle beside it"></button>
+					<button class="hero-arrow prev" type="button" aria-label="Previous photograph">&larr;</button>
+					<button class="hero-arrow next" type="button" aria-label="Next photograph">&rarr;</button>
 				</figure>
 			</div>
 		</section>
@@ -2223,8 +2512,8 @@
 
 					<article class="lot rv" style="--d:1" data-piece="arc">
 						<button class="stack" type="button" aria-label="The Arc · open 4 photographs">
-							<span class="sheet s0"><img src="light-and-matter/assets/arc/arc-lit.jpg"
-									alt="The Arc lit at night, amber filament bulb under a brass socket, a dotted mandala on the wall behind"><span
+							<span class="sheet s0"><img src="light-and-matter/assets/arc/arc-glow.jpg"
+									alt="The Arc glowing on a coffee table in a cosy living room, a plant and a candle beside it"><span
 									class="cue"><b>4</b> photos</span></span>
 						</button>
 						<div class="piece-meta">
@@ -2237,10 +2526,10 @@
 					</article>
 
 					<article class="lot rv" style="--d:2" data-piece="trumpet">
-						<button class="stack" type="button" aria-label="The Trumpet · open 3 photographs">
-							<span class="sheet s0"><img src="light-and-matter/assets/trumpet/trumpet.jpg"
+						<button class="stack" type="button" aria-label="The Trumpet · open 1 photograph">
+							<span class="sheet s0"><img src="light-and-matter/assets/trumpet/trumpet-room.jpg"
 									alt="A brass trumpet standing on its bell on a round wooden plinth, lit under a pleated drum shade"><span
-									class="cue"><b>3</b> photos</span></span>
+									class="cue"><b>1</b> photo</span></span>
 						</button>
 						<div class="piece-meta">
 							<div class="piece-row">
@@ -2252,35 +2541,34 @@
 						</div>
 					</article>
 
-					<article class="lot rv" style="--d:3" data-piece="conrod">
-						<button class="stack" type="button" aria-label="Conrod, sold · open 1 photograph">
-							<span class="sheet s0"><img src="light-and-matter/assets/conrod/conrod.jpg"
-									alt="A connecting rod arching up from an engine piston to a steel dome shade, lit on a wooden desk at night"><span
-									class="cue"><b>1</b> photo</span><span class="band"
-									aria-hidden="true">Sold</span></span>
-						</button>
-						<div class="piece-meta">
-							<div class="piece-row">
-								<h3>Conrod</h3><span class="price">Sold</span>
-							</div>
-							<p class="piece-desc">Desk lamp. Engine piston and connecting rod, spun steel dome.</p>
-							<p class="dims">approx. 450 mm · a twin can be made</p>
-						</div>
-					</article>
-
-					<article class="lot rv" style="--d:4" data-piece="canopy">
-						<button class="stack" type="button" aria-label="Canopy · open 1 photograph">
-							<span class="sheet s0"><img src="light-and-matter/assets/canopy/canopy.jpg"
-									alt="A connecting rod standing upright in an engine piston under a square steel shade cut with bare branches, lit on a wooden table"><span
+					<article class="lot rv" style="--d:3" data-piece="lantern">
+						<button class="stack" type="button" aria-label="The Lantern · open 1 photograph">
+							<span class="sheet s0"><img src="light-and-matter/assets/lantern/lantern.jpg"
+									alt="A bleached driftwood branch arching over a pale wooden board, a square steel lantern cut with bare trees hanging lit from its tip, a small plant on a wooden shelf"><span
 									class="cue"><b>1</b> photo</span></span>
 						</button>
 						<div class="piece-meta">
 							<div class="piece-row">
-								<h3>Canopy</h3>
+								<h3>The Lantern</h3>
 							</div>
-							<p class="piece-desc">Table lamp. Piston and connecting rod, square steel shade cut with
-								branches.</p>
-							<p class="dims">approx. 520 mm · in the studio</p>
+							<p class="piece-desc">Table lamp. Driftwood branch, steel lantern cut with trees, log-slice
+								shelf.</p>
+							<p class="dims">approx. 500 mm · in the studio</p>
+						</div>
+					</article>
+
+					<article class="lot rv" style="--d:4" data-piece="foundry">
+						<button class="stack" type="button" aria-label="The Foundry · open 2 photographs">
+							<span class="sheet s0"><img src="light-and-matter/assets/foundry/foundry-lit.jpg"
+									alt="A rusted cast-iron factory pendant on a chain, a wire cage around a lit filament bulb, hanging under timber beams"><span
+									class="cue"><b>2</b> photos</span></span>
+						</button>
+						<div class="piece-meta">
+							<div class="piece-row">
+								<h3>The Foundry</h3>
+							</div>
+							<p class="piece-desc">Pendant. Cast-iron factory shade, wire cage, chain.</p>
+							<p class="dims">approx. Ø 400 mm · chain 1 m</p>
 						</div>
 					</article>
 
@@ -2288,48 +2576,49 @@
 			</div>
 		</section>
 
-		<!-- 03 ─────────────────────────── MATERIALS -->
-		<section class="slide" id="materials" data-label="Materials">
+		<!-- 03 ─────────────────────────── MAKING -->
+		<section class="slide" id="making" data-label="Making">
 			<div class="wrap">
 				<div class="head">
-					<p class="eyebrow rv">Where it comes from</p>
-					<h2 class="rv" style="--d:1">Three sources,<br>no catalogue.</h2>
-					<p class="lede rv" style="--d:2">Nothing is bought new except the socket, the flex and the oil.
-						Everything else is found, and what it was stays visible.</p>
+					<p class="eyebrow rv">How it's made</p>
+					<h2 class="rv" style="--d:1">Found. Cured.<br>Wired.</h2>
 				</div>
-				<div class="cols-3">
-					<div class="mat rv" style="--d:1">
-						<h3>Found wood</h3>
-						<p>Gathered by hand along riverbanks and woodlot edges, in the week after storms. Only wood that
-							is already dead and loose. Never cut, never taken off anything still living.</p>
-						<ul class="spec-list">
-							<li>Weathered hardwood branch · walnut, oak, plum</li>
-							<li>Bases are slices off a fallen trunk, bark left on</li>
-							<li>Air-dried 6–9 months, no kiln</li>
-							<li>Cracks left open, not resin-poured</li>
-						</ul>
+				<div class="steps">
+					<div class="step rv" style="--d:1"><span class="num">01</span>
+						<div class="step-body">
+							<h3>Found</h3>
+							<p>Dead wood and scrap metal only. Nothing cut, nothing new.</p>
+						</div>
 					</div>
-					<div class="mat rv" style="--d:2">
-						<h3>Repurposed metal</h3>
-						<p>Pulled from scrapyards and farm sheds. Degreased, wire-brushed by hand, then clear-lacquered
-							with the pitting left exactly as found. That surface took forty years to make.</p>
-						<ul class="spec-list">
-							<li>Dacia 1300 pistons, bezels, rocker arms</li>
-							<li>Tractor gearbox spindles · belt pulleys</li>
-							<li>Brass unions, copper brake line</li>
-							<li>Never sandblasted, never chromed</li>
-						</ul>
+					<div class="step rv" style="--d:2"><span class="num">02</span>
+						<div class="step-body">
+							<h3>Cured</h3>
+							<p>Air-dried 6–9 months. No kiln, no resin.</p>
+						</div>
 					</div>
-					<div class="mat rv" style="--d:3">
-						<h3>Oddities</h3>
-						<p>The drawer everything else lives in. Some of it waits two years for the right piece of wood
-							to turn up, and some of it never gets used at all.</p>
-						<ul class="spec-list">
-							<li>Porcelain fuse holders, 1960s substation</li>
-							<li>Bakelite toggle switches</li>
-							<li>Brass sextant vernier plates</li>
-							<li>Telegraph insulators, lab glass</li>
-						</ul>
+					<div class="step rv" style="--d:3"><span class="num">03</span>
+						<div class="step-body">
+							<h3>The base</h3>
+							<p>A fallen-trunk slice, bark on, flattened by hand.</p>
+						</div>
+					</div>
+					<div class="step rv" style="--d:1"><span class="num">04</span>
+						<div class="step-body">
+							<h3>Metal</h3>
+							<p>Wire-brushed and lacquered. Never sandblasted, never chromed.</p>
+						</div>
+					</div>
+					<div class="step rv" style="--d:2"><span class="num">05</span>
+						<div class="step-body">
+							<h3>Wired</h3>
+							<p>Brass E27, tested by me, an authorized electrician.</p>
+						</div>
+					</div>
+					<div class="step rv" style="--d:3"><span class="num">06</span>
+						<div class="step-body">
+							<h3>Finish</h3>
+							<p>Three coats of oil. No stain, ever.</p>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -2473,61 +2762,6 @@
 		</section>
 		-->
 
-		<!-- 06 ─────────────────────────── PROCESS -->
-		<section class="slide" id="process" data-label="Process">
-			<div class="wrap">
-				<div class="head">
-					<p class="eyebrow rv">How a lamp happens</p>
-					<h2 class="rv" style="--d:1">Months of waiting,<br>two weeks of work.</h2>
-					<p class="lede rv" style="--d:2">The order matters. Skip the drying and the wood splits around the
-						socket a year later, in someone's living room.</p>
-				</div>
-				<div class="steps">
-					<div class="step rv" style="--d:1"><span class="num">01</span>
-						<div class="step-body">
-							<h3>Finding</h3>
-							<p>Walked after storms, along water and woodlot edges. Only what is already dead and loose.
-								Most of what I pick up goes back.</p>
-						</div>
-					</div>
-					<div class="step rv" style="--d:2"><span class="num">02</span>
-						<div class="step-body">
-							<h3>Curing</h3>
-							<p>Washed, bark taken back to the hard wood underneath, then stacked in an open shed with
-								air on all four sides. No kiln: kiln-dried branch wood checks along the grain.</p>
-						</div>
-					</div>
-					<div class="step rv" style="--d:3"><span class="num">03</span>
-						<div class="step-body">
-							<h3>The base</h3>
-							<p>A slice off a fallen trunk, bark left on the edge. Flattened by hand until
-								it sits on a table without a single rock.</p>
-						</div>
-					</div>
-					<div class="step rv" style="--d:1"><span class="num">04</span>
-						<div class="step-body">
-							<h3>Fitting</h3>
-							<p>The branch decides where the socket goes, not the drawing. Blind mortise into the base,
-								brass E27 with a key switch, nothing structural held by glue.</p>
-						</div>
-					</div>
-					<div class="step rv" style="--d:2"><span class="num">05</span>
-						<div class="step-body">
-							<h3>Rope and wiring</h3>
-							<p>Hemp rope spiralled from socket to base with the flex inside it. Strain relief at both
-								ends, then continuity- and insulation-tested before it leaves.</p>
-						</div>
-					</div>
-					<div class="step rv" style="--d:3"><span class="num">06</span>
-						<div class="step-body">
-							<h3>Finish</h3>
-							<p>Three coats of wood oil, 24 hours between, cut back with sandpaper. No stain, ever.
-								That honey colour is the wood and the oil, nothing else.</p>
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
 
 		<!-- 07 ─────────────────────────── WORKSHOP -->
 		<section class="slide" id="workshop" data-label="Workshop">
@@ -2616,7 +2850,7 @@
 		<!-- 09 ─────────────────────────── CONTACT -->
 		<section class="slide" id="contact" data-label="Contact">
 			<div class="bg" aria-hidden="true">
-				<video muted loop playsinline preload="auto" disablepictureinpicture poster="light-and-matter/videos/contact-poster.jpg">
+				<video autoplay muted loop playsinline preload="auto" disablepictureinpicture poster="light-and-matter/videos/contact-poster.jpg">
 					<source src="light-and-matter/videos/contact.webm" type="video/webm">
 					<source src="light-and-matter/videos/contact.mp4" type="video/mp4">
 				</video>
@@ -2668,6 +2902,8 @@
 			</div>
 			<button type="button" class="lb-close" id="lb-close" aria-label="Close" data-close>&times;</button>
 		</div>
+		<button type="button" class="lb-piece prev" id="lb-piece-prev" aria-label="Previous lamp">&larr;</button>
+		<button type="button" class="lb-piece next" id="lb-piece-next" aria-label="Next lamp">&rarr;</button>
 	</div>
 
 	<!-- ─────────────────────────── FULL SPECIFICATION (standalone popup, opened from "Full specification" in the deck) -->
@@ -2701,37 +2937,33 @@
 
 	<script>
 		(function () {
-			var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
 			var dots = document.getElementById('dots');
 			var bar = document.getElementById('bar');
 			var counter = document.getElementById('counter');
 			var current = 0;
 
-			/* ---- background videos: hold on the poster frame for reduced motion, play only while on screen ---- */
+			/* ---- background videos: always playing, whatever the motion / power-saving settings ---- */
 			var bgVideos = Array.prototype.slice.call(document.querySelectorAll('.bg video'));
-			bgVideos.forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
-			if (!reduce) {
-				if ('IntersectionObserver' in window) {
-					var vio = new IntersectionObserver(function (entries) {
-						entries.forEach(function (en) {
-							en.target._near = en.isIntersecting;
-							if (en.isIntersecting) { var p = en.target.play(); if (p && p.catch) p.catch(function () { }); }
-							else en.target.pause();
-						});
-					}, { rootMargin: '100% 0px', threshold: 0 });
-					bgVideos.forEach(function (v) { vio.observe(v); });
-					// some browsers (Safari) only buffer on play: play each far-off video for a moment so it is ready when reached
-					window.addEventListener('load', function () {
-						bgVideos.forEach(function (v) {
-							var r = v.getBoundingClientRect(), vh = window.innerHeight;
-							if (r.bottom > -vh && r.top < 2 * vh) return; // near the screen: the observer already plays it
-							v.addEventListener('playing', function () { if (!v._near) v.pause(); }, { once: true });
-							var p = v.play(); if (p && p.catch) p.catch(function () { });
-						});
-					});
-				} else bgVideos.forEach(function (v) { v.play(); });
+			function playAll() {
+				bgVideos.forEach(function (v) {
+					v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+					v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+					if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () { }); }
+				});
 			}
+			playAll();
+			bgVideos.forEach(function (v) {
+				v.addEventListener('pause', function () { setTimeout(function () { if (!document.hidden) playAll(); }, 250); });
+				v.addEventListener('canplay', playAll);
+			});
+			window.addEventListener('load', playAll);
+			window.addEventListener('pageshow', playAll);
+			document.addEventListener('visibilitychange', function () { if (!document.hidden) playAll(); });
+			// browsers that block autoplay (low-power mode, data saver) allow it after the first touch, click, key or scroll
+			['pointerdown', 'touchstart', 'click', 'keydown', 'scroll', 'wheel'].forEach(function (ev) {
+				window.addEventListener(ev, playAll, { passive: true });
+			});
 
 			/* ---- dot navigation ---- */
 			slides.forEach(function (s, i) {
@@ -2761,9 +2993,9 @@
 			/* ---- section scrolling: one gesture carries you one section, on an eased glide ---- */
 			var snapQuery = window.matchMedia('(min-width:820px) and (min-height:620px)');
 			var anim = null, restY = window.scrollY, settleTimer = 0;
-			var lastWheelAt = 0, lastMag = 0, consumed = false;
+			var lastWheelAt = 0, lastMag = 0, lastDir = 0, consumed = false;
 
-			function snapOn() { return !reduce && snapQuery.matches; }
+			function snapOn() { return snapQuery.matches; }
 			function maxY() { return document.documentElement.scrollHeight - window.innerHeight; }
 			function jump(y) { window.scrollTo({ top: y, behavior: 'instant' }); }
 			function slideAt(y) {
@@ -2785,71 +3017,73 @@
 				return c === null ? Math.max(s.offsetTop, s.offsetTop + s.offsetHeight - window.innerHeight) : c;
 			}
 
-			function bezier(x1, y1, x2, y2) {
-				function c(t, p1, p2) { var u = 1 - t; return 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t; }
-				return function (x) {
-					var lo = 0, hi = 1, t = x;
-					for (var i = 0; i < 18; i++) { t = (lo + hi) / 2; if (c(t, x1, x2) < x) lo = t; else hi = t; }
-					return c(t, y1, y2);
-				};
-			}
-			var ease = bezier(.2, .7, .15, 1); // quick pick-up, smooth landing
-
+			// a critically damped spring: quick off the mark, a long soft landing, and re-aimable mid-flight
+			// without losing its speed, so a second gesture carries straight on to the next section
+			var OMEGA = 7.2;
 			function stop() { if (anim) { cancelAnimationFrame(anim.raf); anim = null; restY = window.scrollY; } }
 
 			function animateTo(y) {
 				y = Math.max(0, Math.min(maxY(), Math.round(y)));
-				stop();
-				var from = window.scrollY, dist = y - from;
-				if (reduce || Math.abs(dist) < 2) { jump(y); restY = y; return; }
-				// a phone gets a quicker glide: long pages, short attention, and a thumb that wants to feel in charge
-				var dur = snapOn() ? Math.min(720, 480 + Math.abs(dist) * 0.08) : Math.min(560, 340 + Math.abs(dist) * 0.05), t0 = performance.now();
+				// a phone hands the glide to the browser's own smooth scroll, which runs off the main thread
+				if (!snapOn()) { stop(); revealAt(y); window.scrollTo({ top: y, behavior: 'smooth' }); restY = y; return; }
 				revealAt(y);
-				anim = { to: y };
+				if (anim) { anim.to = y; return; } // already moving: re-aim, keep the momentum
+				var from = window.scrollY;
+				if (Math.abs(y - from) < 2) { jump(y); restY = y; return; }
+				anim = { to: y, pos: from, v: 0, last: performance.now() };
 				anim.raf = requestAnimationFrame(function step(now) {
-					var t = Math.min(1, (now - t0) / dur);
-					jump(from + dist * ease(t));
-					if (t < 1) anim.raf = requestAnimationFrame(step);
-					else { anim = null; restY = y; }
+					var dt = Math.min(0.034, Math.max(0, (now - anim.last) / 1000)), k = OMEGA * OMEGA, c = 2 * OMEGA, h = dt / 4;
+					anim.last = now;
+					for (var n = 0; n < 4; n++) {
+						anim.v += (k * (anim.to - anim.pos) - c * anim.v) * h;
+						anim.pos += anim.v * h;
+					}
+					if (Math.abs(anim.to - anim.pos) < 0.6 && Math.abs(anim.v) < 8) {
+						var end = anim.to;
+						jump(end); anim = null; restY = end;
+						return;
+					}
+					jump(anim.pos);
+					anim.raf = requestAnimationFrame(step);
 				});
 			}
 
+			// one stop along: the next / previous section, centred; a section taller than the screen is paged through first
+			function stepTo(dir) {
+				var y = anim ? anim.to : window.scrollY, a = slideAt(y), A = slides[a], aTop = startOf(A), aEnd = endOf(A);
+				var page = Math.round(window.innerHeight * 0.85), target;
+				if (dir > 0) {
+					if (y < aTop - 1) target = aTop;
+					else if (y < aEnd - 1) target = Math.min(aEnd, y + page);
+					else if (slides[a + 1]) target = startOf(slides[a + 1]);
+					else return;
+				} else {
+					if (y > aEnd + 1) target = aEnd;
+					else if (y > aTop + 1) target = Math.max(aTop, y - page);
+					else if (a > 0) target = endOf(slides[a - 1]);
+					else return;
+				}
+				animateTo(target);
+			}
+
+			// every wheel / trackpad gesture moves exactly one stop; input during the glide and the momentum tail after it is absorbed
 			window.addEventListener('wheel', function (e) {
 				if (lbOpen || !snapOn() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+				if (document.documentElement.style.overflow === 'hidden') return; // a popup is open and scrolls itself
+				e.preventDefault();
 				var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
 				var now = performance.now(), mag = Math.abs(dy), gap = now - lastWheelAt;
-				// a pause, or a fresh push while trackpad momentum is fading, starts a new gesture
-				var fresh = gap > 140 || (!anim && mag > lastMag * 1.6 && mag > 14);
-				lastWheelAt = now; lastMag = mag;
-				if (fresh) consumed = false;
-				if (!fresh && (anim || consumed)) { e.preventDefault(); return; } // swallow the momentum tail of a gesture already used
-				if (!dy) return;
-
-				// a fresh flick mid-glide carries on from where the glide is heading
-				var y = anim ? anim.to : window.scrollY, a = slideAt(y), A = slides[a], aTop = startOf(A), aEnd = endOf(A), target;
-				if (dy > 0) {
-					if (y < aEnd - 1) {                   // a tall section still has room: read it natively, stop at its end
-						if (anim) { e.preventDefault(); consumed = true; animateTo(Math.min(aEnd, y + mag)); }
-						else if (dy > aEnd - y) { e.preventDefault(); jump(aEnd); }
-						return;
-					}
-					if (!slides[a + 1]) { e.preventDefault(); consumed = true; return; } // the last section: nowhere to go, so no rubber-band bounce
-					target = startOf(slides[a + 1]);
-				} else {
-					if (y > aTop + 1 && y <= aEnd + 1) {
-						if (anim) { e.preventDefault(); consumed = true; animateTo(Math.max(aTop, y - mag)); }
-						else if (-dy > y - aTop) { e.preventDefault(); jump(aTop); }
-						return;
-					}
-					if (y > aEnd + 1) target = aEnd;      // caught between two sections
-					else if (a > 0) target = endOf(slides[a - 1]);
-					else { e.preventDefault(); consumed = true; return; }
-				}
-				e.preventDefault();                     // any movement of the wheel, however slight, moves one section
+				// a new gesture: a pause, a clearly harder push while trackpad momentum fades, the next notch of a
+				// mouse wheel (whole, even steps), or a turn of direction
+				var notch = e.deltaMode !== 0 || (mag >= 50 && Math.abs(mag - lastMag) < 1);
+				var turned = (dy > 0) !== (lastDir > 0);
+				var fresh = gap > 180 || (notch && gap > 70) || turned || (mag > lastMag * 1.8 && mag > 20);
+				lastWheelAt = now; lastMag = mag; lastDir = dy;
+				if (!fresh && consumed) return;
+				if (mag < 1) return;
 				consumed = true;
-				animateTo(target);
+				stepTo(dy > 0 ? 1 : -1);
 			}, { passive: false });
-
 			// a finger, a scrollbar drag or a key press takes over from any glide in progress
 			['touchstart', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, stop, { passive: true }); });
 
@@ -2917,10 +3151,9 @@
 					desc: 'A weathered hardwood branch, cured nine months, set in a blind mortise in a bark-edged log slice. The hemp rope carries the flex from socket to base.',
 					specs: [['Height', '420–480 mm'], ['Socket', 'Brass E27, key switch'], ['Bulb', '4 W filament · 2700 K']],
 					photos: [
-						{ src: 'light-and-matter/assets/arc/arc-lit.jpg', w: 843, h: 1500, title: 'Lit', cap: 'Squirrel-cage filament, 2700 K, dimmed to about half.', alt: 'The Arc at night, the filament lit, throwing warm light across the wall' },
-						{ src: 'light-and-matter/assets/arc/arc-bench.jpg', w: 1141, h: 1400, title: 'On the bench', cap: 'Finished that afternoon. Globe bulb, hemp rope run the length of the branch.', alt: 'The Arc on a workbench beside screwdrivers and tape, globe bulb hanging from a brass socket' },
-						{ src: 'light-and-matter/assets/arc/arc-garden.jpg', w: 843, h: 1500, title: 'In the yard', cap: 'Antique-brass socket with a key switch. The branch was dry by May.', alt: 'The Arc outdoors in a garden, the workshop building behind it' },
-						{ src: 'light-and-matter/assets/arc/arc-room.jpg', w: 843, h: 1500, title: 'In the room', cap: 'ST64 amber bulb. 280 mm of shelf, and it holds the whole corner.', alt: 'The Arc indoors on a shelf next to framed pictures, unlit, with an amber Edison bulb' }
+						{ src: 'light-and-matter/assets/arc/arc-glow.jpg', w: 1122, h: 1402, title: 'In the evening', cap: 'Lit among the cushions and the candles. Warm enough to read by, soft enough to leave on.', alt: 'The Arc glowing on a coffee table in a cosy living room, a plant and a candle beside it' },
+						{ src: 'light-and-matter/assets/arc/arc-room.jpg', w: 843, h: 1500, title: 'In the room', cap: 'ST64 amber bulb. 280 mm of shelf, and it holds the whole corner.', alt: 'The Arc indoors on a shelf next to framed pictures, unlit, with an amber Edison bulb' },
+						{ src: 'light-and-matter/assets/arc/arc-shelf.jpg', w: 1122, h: 1402, title: 'On the sideboard', cap: 'Teardrop filament under the brass socket. The rope runs the whole curve down to the bark.', alt: 'The Arc lit on a wooden sideboard, the hemp rope wound along the branch down to the bark-edged log base' }
 					]
 				},
 				trumpet: {
@@ -2928,25 +3161,24 @@
 					desc: 'A B-flat trumpet retired from a brass band, stood on its bell in a turned wooden plinth. The valves still move; the flex runs up the leadpipe to a pleated drum shade.',
 					specs: [['Height', 'approx. 800 mm'], ['Shade', 'Pleated drum, Ø 400 mm'], ['Bulb', '6 W filament · 2700 K']],
 					photos: [
-						{ src: 'light-and-matter/assets/trumpet/trumpet.jpg', w: 1200, h: 1600, title: 'In the corner', cap: 'Lit at dusk beside the sofa. The bell sits in a turned wooden plinth.', alt: 'The Trumpet lamp lit beside a sofa, standing on its bell on a round wooden plinth' },
-						{ src: 'light-and-matter/assets/trumpet/trumpet-valves.jpg', w: 1199, h: 1500, title: 'The valves', cap: 'Left as they came out of the case: worn lacquer, pistons that still press.', alt: 'Close view of the trumpet valves and tubing under the lamp shade' },
-						{ src: 'light-and-matter/assets/trumpet/trumpet-shade.jpg', w: 1200, h: 1500, title: 'The shade', cap: 'A pleated drum over a warm filament. The weave throws a soft grid of light.', alt: 'The pleated drum shade glowing warm above the trumpet' }
+						{ src: 'light-and-matter/assets/trumpet/trumpet-room.jpg', w: 1200, h: 1600, title: 'In the corner', cap: 'Lit by the armchair. The bell sits in a turned wooden plinth.', alt: 'The Trumpet lamp lit on a side table beside a leather armchair, standing on its bell on a round wooden plinth' }
 					]
 				},
-				conrod: {
-					no: '03', name: 'Conrod', status: 'Sold · a similar one can be made', sold: true,
-					desc: 'A piston and its connecting rod out of the same engine, cleaned of oil but not polished. The rod arches over the piston and holds a spun steel dome by its small end.',
-					specs: [['Height', 'approx. 450 mm'], ['Shade', 'Spun steel dome'], ['Bulb', '4 W filament · 2700 K']],
+				lantern: {
+					no: '03', name: 'The Lantern', status: 'Available · in the studio',
+					desc: 'A bleached driftwood branch rises from a pale wooden board and reaches out over it. From its tip hangs a square steel lantern cut with bare trees; a log slice on the trunk holds a small plant.',
+					specs: [['Height', 'approx. 500 mm'], ['Shade', 'Cut steel lantern, tree pattern'], ['Bulb', '4 W filament · 2700 K']],
 					photos: [
-						{ src: 'light-and-matter/assets/conrod/conrod.jpg', w: 1122, h: 1402, title: 'Lit', cap: 'Long filament under the dome. The flex leaves the piston through its pin bore.', alt: 'The Conrod lamp lit at night on a wooden desk, the dome shade glowing over a filament bulb' }
+						{ src: 'light-and-matter/assets/lantern/lantern.jpg', w: 1122, h: 1402, title: 'Lit', cap: 'The trees in the steel glow amber. The flex winds along the branch to the lantern.', alt: 'The Lantern lit on a wooden desk, the steel lantern cut with trees hanging from the tip of a driftwood branch' }
 					]
 				},
-				canopy: {
-					no: '04', name: 'Canopy', status: 'Available · in the studio',
-					desc: 'A connecting rod stood upright in its piston, the way it ran in the engine, under a square steel shade cut with bare branches. Lit, it throws the branches across the wall.',
-					specs: [['Height', 'approx. 520 mm'], ['Shade', 'Cut steel, 140 × 140 mm'], ['Bulb', '4 W filament · 2700 K']],
+				foundry: {
+					no: '04', name: 'The Foundry', status: 'Available · in the studio',
+					desc: 'A cast-iron shade off an old factory floor, rust and rivets left as found. A wire cage guards the filament bulb; it hangs on a steel chain.',
+					specs: [['Size', 'approx. Ø 400 mm'], ['Hanging', '1 m steel chain'], ['Bulb', '4 W filament · 2700 K']],
 					photos: [
-						{ src: 'light-and-matter/assets/canopy/canopy.jpg', w: 1122, h: 1402, title: 'By the window', cap: 'Lit in the afternoon. The branches in the steel land on the wall behind.', alt: 'The Canopy lamp lit on a wooden table by a window, branch shadows on the wall behind it' }
+						{ src: 'light-and-matter/assets/foundry/foundry-lit.jpg', w: 1200, h: 1600, title: 'Lit', cap: 'Rust and rivets left exactly as found. The cage keeps the filament safe.', alt: 'A rusted cast-iron factory pendant on a chain, a wire cage around a lit filament bulb, hanging under timber beams' },
+						{ src: 'light-and-matter/assets/foundry/foundry-room.jpg', w: 1200, h: 1600, title: 'Over the table', cap: 'Hung low over a long table. One lamp holds the whole room.', alt: 'The Foundry pendant hanging on a chain over a long wooden dining table in a brick loft' }
 					]
 				}
 			};
@@ -3014,7 +3246,10 @@
 			function showInfo() {
 				var p = PIECES[lbPiece], ph = p.photos[cur], n = p.photos.length;
 				lbCap.innerHTML = '<b>' + t(ph.title) + '</b>' + t(ph.cap);
-				lbCount.innerHTML = String(cur + 1).padStart(2, '0') + ' <span>/ ' + String(n).padStart(2, '0') + '</span>';
+				var total = String(Object.keys(PIECES).length).padStart(2, '0');
+				lbCount.innerHTML = lbPhone && lbPhone.matches
+					? p.no + ' <span>/ ' + total + '</span>'
+					: String(cur + 1).padStart(2, '0') + ' <span>/ ' + String(n).padStart(2, '0') + '</span>';
 			}
 
 			// dir 1: the top photo is tossed aside and slips under the pile; dir -1: the last one comes back on top
@@ -3046,7 +3281,7 @@
 			}
 
 			var lbPiece = null;
-			function openDeck(lot, from, start) {
+			function openDeck(lot, from, start, keepFocus) {
 				var key = lot.dataset.piece, p = PIECES[key];
 				lbPiece = key; lbReturn = from; cur = start || 0;
 				deck.innerHTML = '';
@@ -3061,6 +3296,7 @@
 				document.getElementById('lb-specs').innerHTML = p.specs.map(function (r) { return '<dt>' + t(r[0]) + '</dt><dd>' + t(r[1]) + '</dd>'; }).join('');
 				var more = document.getElementById('lb-more');
 				more.hidden = !p.more; if (p.more) more.setAttribute('href', p.more);
+				if (typeof lbArrowLabels === 'function') lbArrowLabels();
 				showInfo();
 
 				stop();
@@ -3085,8 +3321,18 @@
 					place(c, k);
 					setTimeout(function () { c.style.transitionDelay = ''; }, 1200);
 				});
-				document.getElementById('lb-close').focus({ preventScroll: true });
+				if (!keepFocus) document.getElementById('lb-close').focus({ preventScroll: true });
 			}
+
+			// the arrows outside the panel: deal in the previous / next lamp without closing the deck
+			function switchPiece(dir) {
+				if (!lbOpen) return;
+				var keys = Object.keys(PIECES), k = keys[(keys.indexOf(lbPiece) + dir + keys.length) % keys.length];
+				drag = null;
+				openDeck(document.querySelector('.lot[data-piece="' + k + '"]'), lbReturn, 0, true);
+			}
+			document.getElementById('lb-piece-prev').addEventListener('click', function () { switchPiece(-1); });
+			document.getElementById('lb-piece-next').addEventListener('click', function () { switchPiece(1); });
 
 			function closeDeck() {
 				if (!lbOpen) return;
@@ -3100,8 +3346,17 @@
 			}
 
 			lb.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeDeck(); });
-			document.getElementById('lb-next').addEventListener('click', function () { flip(1); });
-			document.getElementById('lb-prev').addEventListener('click', function () { flip(-1); });
+			// on a phone the photos are swiped, so the arrows at the foot step between lamps instead
+			var lbPhone = window.matchMedia('(max-width:820px)');
+			var lbNext = document.getElementById('lb-next'), lbPrev = document.getElementById('lb-prev');
+			function lbArrowLabels() {
+				lbNext.setAttribute('aria-label', t(lbPhone.matches ? 'Next lamp' : 'Next photograph'));
+				lbPrev.setAttribute('aria-label', t(lbPhone.matches ? 'Previous lamp' : 'Previous photograph'));
+			}
+			lbArrowLabels();
+			if (lbPhone.addEventListener) lbPhone.addEventListener('change', function () { lbArrowLabels(); if (lbOpen) showInfo(); });
+			lbNext.addEventListener('click', function () { if (lbPhone.matches) switchPiece(1); else flip(1); });
+			lbPrev.addEventListener('click', function () { if (lbPhone.matches) switchPiece(-1); else flip(-1); });
 			window.addEventListener('resize', function () { if (lbOpen) layout(); });
 
 			document.addEventListener('keydown', function (e) {
@@ -3125,9 +3380,9 @@
 				deck.setPointerCapture(e.pointerId);
 			});
 			deck.addEventListener('pointermove', function (e) {
-				if (!drag) return;
+				if (!drag || drag.vert) return;
 				var dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now();
-				if (!drag.moved && Math.abs(dx) < 6) return;
+				if (!drag.moved && Math.abs(dx) < 6) { if (Math.abs(dy) > 8) drag.vert = true; return; }
 				drag.v = (e.clientX - drag.lastX) / Math.max(1, now - drag.lastT);
 				drag.lastX = e.clientX; drag.lastT = now;
 				drag.moved = true; drag.dx = dx;
@@ -3149,12 +3404,12 @@
 				clearTimeout(c._s);
 				c._s = setTimeout(function () { c.classList.remove('settling'); }, 800);
 			}
-			function endDrag() {
+			function endDrag(e) {
 				if (!drag) return;
 				var d = drag; drag = null;
 				deck.classList.remove('dragging');
 				d.c.classList.remove('held');
-				if (!d.moved) { flip(1); return; }
+				if (!d.moved) { if (!d.vert && e.type === 'pointerup') flip(1); return; }
 				if (cards.length > 1 && (Math.abs(d.dx) > deck.clientWidth * 0.14 || Math.abs(d.v) > 0.55)) flip(1, d.dx < 0 ? -1 : 1);
 				else settle(d.c);
 			}
@@ -3166,8 +3421,8 @@
 			var RO = {
 				// chrome
 				'Sections': 'Secțiuni', 'Language': 'Limbă', 'Go to ': 'Mergi la ',
-				'Intro': 'Început', 'Collection': 'Colecție', 'Materials': 'Materiale', 'Specification': 'Specificații',
-				'Workbook': 'Caiet de lucru', 'Process': 'Proces', 'Workshop': 'Atelier', 'Commissions': 'Comenzi', 'Contact': 'Contact',
+				'Intro': 'Început', 'Collection': 'Colecție', 'Making': 'Procesul', 'Specification': 'Specificații',
+				'Workbook': 'Caiet de lucru', 'Workshop': 'Atelier', 'Commissions': 'Comenzi', 'Contact': 'Contact',
 
 				// 01 intro
 				'Light &amp; Matter · handmade lighting, one of one': 'Light &amp; Matter · lămpi lucrate manual, unicat',
@@ -3184,50 +3439,37 @@
 				'One found object per lamp, never a pair. Open a lamp to leaf through its photographs.': 'Un singur obiect găsit pentru fiecare lampă, niciodată perechi. Deschide o lampă ca să-i răsfoiești fotografiile.',
 				'The Arc · open 4 photographs': 'Arcul · deschide 4 fotografii',
 				'The Arc lit at night, amber filament bulb under a brass socket, a dotted mandala on the wall behind': 'Arcul aprins noaptea, bec cu filament chihlimbariu sub o dulie de alamă, o mandala pictată în puncte pe peretele din spate',
-				'<b>4</b> photos': '<b>4</b> fotografii', '<b>3</b> photos': '<b>3</b> fotografii',
+				'<b>4</b> photos': '<b>4</b> fotografii', '<b>6</b> photos': '<b>6</b> fotografii', '<b>3</b> photos': '<b>3</b> fotografii',
 				'The Arc': 'Arcul',
 				'Table lamp. Weathered branch, bark-edged log slice, hemp rope.': 'Veioză. Creangă tocită de vreme, felie de buștean cu scoarță, frânghie de cânepă.',
 				'420–480 mm · built to the branch': '420–480 mm · după forma crengii',
-				'The Trumpet · open 3 photographs': 'Trompeta · deschide 3 fotografii',
+				'The Trumpet · open 1 photograph': 'Trompeta · deschide 1 fotografie',
 				'A brass trumpet standing on its bell on a round wooden plinth, lit under a pleated drum shade': 'O trompetă de alamă sprijinită pe pavilion pe un soclu rotund de lemn, aprinsă sub un abajur cilindric plisat',
 				'The Trumpet': 'Trompeta',
 				'Table lamp. A retired B-flat trumpet stood on its bell, pleated drum shade.': 'Veioză. O trompetă în si bemol ieșită la pensie, sprijinită pe pavilion, cu abajur cilindric plisat.',
 				'approx. 800 mm · one of one': 'cca. 800 mm · unicat',
-				'Conrod, sold · open 1 photograph': 'Biela, vândută · deschide 1 fotografie',
-				'A connecting rod arching up from an engine piston to a steel dome shade, lit on a wooden desk at night': 'O bielă arcuită de la un piston de motor până la un abajur-cupolă din oțel, aprinsă noaptea pe un birou de lemn',
 				'<b>1</b> photo': '<b>1</b> fotografie',
 				'Sold': 'Vândută',
-				'Conrod': 'Biela',
-				'Desk lamp. Engine piston and connecting rod, spun steel dome.': 'Lampă de birou. Piston și bielă de motor, cupolă din oțel fasonat.',
-				'approx. 450 mm · a twin can be made': 'cca. 450 mm · se poate face una asemănătoare',
-				'Canopy · open 1 photograph': 'Coroana · deschide 1 fotografie',
-				'A connecting rod standing upright in an engine piston under a square steel shade cut with bare branches, lit on a wooden table': 'O bielă ridicată drept dintr-un piston de motor, sub un abajur pătrat din oțel decupat cu ramuri golașe, aprinsă pe o masă de lemn',
-				'Canopy': 'Coroana',
-				'Table lamp. Piston and connecting rod, square steel shade cut with branches.': 'Veioză. Piston și bielă, abajur pătrat din oțel decupat cu ramuri.',
-				'approx. 520 mm · in the studio': 'cca. 520 mm · în atelier',
+				'The Lantern · open 1 photograph': 'Felinarul · deschide 1 fotografie',
+				'A bleached driftwood branch arching over a pale wooden board, a square steel lantern cut with bare trees hanging lit from its tip, a small plant on a wooden shelf': 'O creangă albită de ape arcuită peste o placă de lemn deschis, cu un felinar pătrat din oțel decupat cu copaci golași atârnând aprins de vârf și o plantă mică pe un raft de lemn',
+				'The Lantern': 'Felinarul',
+				'Table lamp. Driftwood branch, steel lantern cut with trees, log-slice shelf.': 'Veioză. Creangă adusă de ape, felinar din oțel decupat cu copaci, raft din felie de buștean.',
+				'approx. 500 mm · in the studio': 'cca. 500 mm · în atelier',
+				'The Foundry · open 2 photographs': 'Turnătoria · deschide 2 fotografii',
+				'A rusted cast-iron factory pendant on a chain, a wire cage around a lit filament bulb, hanging under timber beams': 'O lustră industrială din fontă ruginită, pe lanț, cu un grilaj de sârmă în jurul unui bec cu filament aprins, atârnând sub grinzi de lemn',
+				'The Foundry': 'Turnătoria',
+				'Pendant. Cast-iron factory shade, wire cage, chain.': 'Lustră. Abajur industrial din fontă, grilaj de sârmă, lanț.',
+				'approx. Ø 400 mm · chain 1 m': 'cca. Ø 400 mm · lanț 1 m',
 
-				// 03 materials
-				'Where it comes from': 'De unde vine',
-				'Three sources,<br>no catalogue.': 'Trei surse,<br>niciun catalog.',
-				'Nothing is bought new except the socket, the flex and the oil. Everything else is found, and what it was stays visible.': 'Nimic nu e cumpărat nou în afară de dulie, cablu și ulei. Restul e găsit, iar ce a fost cândva rămâne la vedere.',
-				'Found wood': 'Lemn găsit',
-				'Gathered by hand along riverbanks and woodlot edges, in the week after storms. Only wood that is already dead and loose. Never cut, never taken off anything still living.': 'Adunat cu mâna de pe malurile râurilor și de la marginea pădurilor, în săptămâna de după furtuni. Doar lemn deja uscat și desprins. Niciodată tăiat, niciodată luat de pe ceva încă viu.',
-				'Weathered hardwood branch · walnut, oak, plum': 'Crengi de esență tare tocite de vreme · nuc, stejar, prun',
-				'Bases are slices off a fallen trunk, bark left on': 'Bazele sunt felii dintr-un trunchi căzut, cu scoarța păstrată',
-				'Air-dried 6–9 months, no kiln': 'Uscat natural 6–9 luni, fără cuptor',
-				'Cracks left open, not resin-poured': 'Crăpăturile rămân deschise, fără rășină turnată',
-				'Repurposed metal': 'Metal refolosit',
-				'Pulled from scrapyards and farm sheds. Degreased, wire-brushed by hand, then clear-lacquered with the pitting left exactly as found. That surface took forty years to make.': 'Scos de la fier vechi și din șoproanele de la țară. Degresat, periat manual cu peria de sârmă, apoi lăcuit transparent, cu ciupiturile lăsate exact cum au fost găsite. Suprafața aceea a avut nevoie de patruzeci de ani ca să se formeze.',
-				'Dacia 1300 pistons, bezels, rocker arms': 'Pistoane, rame de far și culbutori de Dacia 1300',
-				'Tractor gearbox spindles · belt pulleys': 'Axe din cutii de viteze de tractor · fulii',
-				'Brass unions, copper brake line': 'Racorduri de alamă, conducte de frână din cupru',
-				'Never sandblasted, never chromed': 'Niciodată sablat, niciodată cromat',
-				'Oddities': 'Ciudățenii',
-				'The drawer everything else lives in. Some of it waits two years for the right piece of wood to turn up, and some of it never gets used at all.': 'Sertarul în care stă tot restul. Unele lucruri așteaptă doi ani să apară bucata potrivită de lemn, iar altele nu ajung să fie folosite niciodată.',
-				'Porcelain fuse holders, 1960s substation': 'Socluri de siguranțe din porțelan, dintr-o substație din anii ’60',
-				'Bakelite toggle switches': 'Întrerupătoare basculante din bachelită',
-				'Brass sextant vernier plates': 'Plăci de vernier de sextant, din alamă',
-				'Telegraph insulators, lab glass': 'Izolatoare de telegraf, sticlărie de laborator',
+				// 03 making
+				'How it\'s made': 'Cum se face',
+				'Found. Cured.<br>Wired.': 'Găsit. Uscat.<br>Cablat.',
+				'Found': 'Găsit', 'Dead wood and scrap metal only. Nothing cut, nothing new.': 'Doar lemn uscat și fier vechi. Nimic tăiat, nimic nou.',
+				'Cured': 'Uscat', 'Air-dried 6–9 months. No kiln, no resin.': 'Uscat natural 6–9 luni. Fără cuptor, fără rășină.',
+				'The base': 'Baza', 'A fallen-trunk slice, bark on, flattened by hand.': 'O felie dintr-un trunchi căzut, cu scoarță, îndreptată manual.',
+				'Metal': 'Metalul', 'Wire-brushed and lacquered. Never sandblasted, never chromed.': 'Periat cu sârmă și lăcuit. Niciodată sablat, niciodată cromat.',
+				'Wired': 'Cablat', 'Brass E27, tested by me, an authorized electrician.': 'E27 din alamă, testat de mine, electrician autorizat.',
+				'Finish': 'Finisajul', 'Three coats of oil. No stain, ever.': 'Trei straturi de ulei. Niciodată baiț.',
 
 				// 04 specification
 				'The Arc photographed indoors in daylight, showing the rope, brass socket and log base': 'Arcul fotografiat în casă, la lumina zilei: frânghia, dulia de alamă și baza din buștean',
@@ -3260,23 +3502,6 @@
 				'Spindle': 'Axul',
 				'Pendant. Tractor gearbox wheel, walnut cone turned to the tooth pitch.': 'Lustră. Roată dințată din cutia de viteze a unui tractor, con din nuc strunjit după pasul dinților.',
 				'Ø310 × 260 mm · 5 weeks': 'Ø310 × 260 mm · 5 săptămâni',
-
-				// 06 process
-				'How a lamp happens': 'Cum se naște o lampă',
-				'Months of waiting,<br>two weeks of work.': 'Luni de așteptare,<br>două săptămâni de lucru.',
-				'The order matters. Skip the drying and the wood splits around the socket a year later, in someone\'s living room.': 'Ordinea contează. Sari peste uscare și lemnul crapă în jurul duliei un an mai târziu, în sufrageria cuiva.',
-				'Finding': 'Căutarea',
-				'Walked after storms, along water and woodlot edges. Only what is already dead and loose. Most of what I pick up goes back.': 'Plimbări după furtuni, pe lângă ape și la marginea pădurilor. Doar ce e deja uscat și desprins. Cea mai mare parte din ce ridic pun la loc.',
-				'Curing': 'Uscarea',
-				'Washed, bark taken back to the hard wood underneath, then stacked in an open shed with air on all four sides. No kiln: kiln-dried branch wood checks along the grain.': 'Spălat, cojit până la lemnul tare de dedesubt, apoi stivuit într-un șopron deschis, cu aer din toate cele patru părți. Fără cuptor: crengile uscate în cuptor crapă de-a lungul fibrei.',
-				'The base': 'Baza',
-				'A slice off a fallen trunk, bark left on the edge. Flattened by hand until it sits on a table without a single rock.': 'O felie dintr-un trunchi căzut, cu scoarța lăsată pe margine. Îndreptată manual până stă pe masă fără să se clatine deloc.',
-				'Fitting': 'Montajul',
-				'The branch decides where the socket goes, not the drawing. Blind mortise into the base, brass E27 with a key switch, nothing structural held by glue.': 'Creanga hotărăște unde merge dulia, nu desenul. Lăcaș orb în bază, E27 din alamă cu comutator rotativ, nimic din structură nu e ținut în lipici.',
-				'Rope and wiring': 'Frânghia și instalația',
-				'Hemp rope spiralled from socket to base with the flex inside it. Strain relief at both ends, then continuity- and insulation-tested before it leaves.': 'Frânghie de cânepă înfășurată în spirală de la dulie la bază, cu cablul în interior. Protecție la smulgere la ambele capete, apoi test de continuitate și de izolație înainte să plece.',
-				'Finish': 'Finisajul',
-				'Three coats of wood oil, 24 hours between, cut back with sandpaper. No stain, ever. That honey colour is the wood and the oil, nothing else.': 'Trei straturi de ulei pentru lemn, la 24 de ore distanță, șlefuite cu glaspapir. Niciodată baiț. Culoarea aceea de miere e lemnul și uleiul, nimic altceva.',
 
 				// 07 workshop
 				'The workshop': 'Atelierul',
@@ -3319,6 +3544,7 @@
 				// the photograph deck
 				'Full specification →': 'Specificații complete →',
 				'Previous photograph': 'Fotografia anterioară', 'Next photograph': 'Fotografia următoare', 'Close': 'Închide',
+				'Previous lamp': 'Lampa anterioară', 'Next lamp': 'Lampa următoare',
 				'The collection · ': 'Colecția · ',
 				'Photograph to come': 'Fotografie în curând', 'Photograph to come.': 'Fotografie în curând.',
 				'Built to the branch · 3–5 weeks': 'După forma crengii · 3–5 săptămâni',
@@ -3328,14 +3554,15 @@
 				'Lit': 'Aprinsă',
 				'Squirrel-cage filament, 2700 K, dimmed to about half.': 'Filament „colivie”, 2700 K, redus cam la jumătate.',
 				'The Arc at night, the filament lit, throwing warm light across the wall': 'Arcul noaptea, cu filamentul aprins, aruncând lumină caldă pe perete',
-				'Finished that afternoon. Globe bulb, hemp rope run the length of the branch.': 'Terminată în aceeași după-amiază. Bec glob, frânghie de cânepă pe toată lungimea crengii.',
-				'The Arc on a workbench beside screwdrivers and tape, globe bulb hanging from a brass socket': 'Arcul pe bancul de lucru, lângă șurubelnițe și bandă adezivă, cu un bec glob atârnând dintr-o dulie de alamă',
-				'In the yard': 'În curte',
-				'Antique-brass socket with a key switch. The branch was dry by May.': 'Dulie din alamă patinată, cu comutator rotativ. Până în mai, creanga era uscată.',
-				'The Arc outdoors in a garden, the workshop building behind it': 'Arcul afară, în grădină, cu clădirea atelierului în spate',
 				'In the room': 'În cameră',
 				'ST64 amber bulb. 280 mm of shelf, and it holds the whole corner.': 'Bec ST64 chihlimbariu. 280 mm de raft și umple tot colțul.',
 				'The Arc indoors on a shelf next to framed pictures, unlit, with an amber Edison bulb': 'Arcul în casă, pe un raft lângă tablouri înrămate, stins, cu un bec Edison chihlimbariu',
+				'On the sideboard': 'Pe comodă',
+				'Teardrop filament under the brass socket. The rope runs the whole curve down to the bark.': 'Filament în formă de picătură sub dulia de alamă. Frânghia urmează toată curba până la scoarță.',
+				'The Arc lit on a wooden sideboard, the hemp rope wound along the branch down to the bark-edged log base': 'Arcul aprins pe o comodă de lemn, cu frânghia de cânepă înfășurată pe creangă până la baza din buștean cu scoarță',
+				'In the evening': 'Seara',
+				'Lit among the cushions and the candles. Warm enough to read by, soft enough to leave on.': 'Aprinsă printre perne și lumânări. Destul de caldă cât să citești la ea, destul de blândă cât s-o lași aprinsă.',
+				'The Arc glowing on a coffee table in a cosy living room, a plant and a candle beside it': 'Arcul luminând pe o măsuță de cafea într-o sufragerie primitoare, cu o plantă și o lumânare alături',
 				'One of one · in the studio': 'Unicat · în atelier',
 				'A B-flat trumpet retired from a brass band, stood on its bell in a turned wooden plinth. The valves still move; the flex runs up the leadpipe to a pleated drum shade.': 'O trompetă în si bemol retrasă dintr-o fanfară, sprijinită pe pavilion într-un soclu de lemn strunjit. Pistoanele încă se mișcă; cablul urcă pe țeava principală până la un abajur cilindric plisat.',
 				'approx. 800 mm': 'cca. 800 mm',
@@ -3343,25 +3570,19 @@
 				'Pleated drum, Ø 400 mm': 'Cilindru plisat, Ø 400 mm',
 				'6 W filament · 2700 K': 'Filament 6 W · 2700 K',
 				'In the corner': 'În colț',
-				'Lit at dusk beside the sofa. The bell sits in a turned wooden plinth.': 'Aprinsă la apus, lângă canapea. Pavilionul stă într-un soclu de lemn strunjit.',
-				'The Trumpet lamp lit beside a sofa, standing on its bell on a round wooden plinth': 'Lampa Trompeta aprinsă lângă o canapea, sprijinită pe pavilion pe un soclu rotund de lemn',
-				'The valves': 'Pistoanele',
-				'Left as they came out of the case: worn lacquer, pistons that still press.': 'Lăsate cum au ieșit din cutie: lac tocit, pistoane care încă se apasă.',
-				'Close view of the trumpet valves and tubing under the lamp shade': 'Detaliu cu pistoanele și țevile trompetei sub abajur',
-				'The shade': 'Abajurul',
-				'A pleated drum over a warm filament. The weave throws a soft grid of light.': 'Un cilindru plisat peste un filament cald. Țesătura aruncă o rețea fină de lumină.',
-				'The pleated drum shade glowing warm above the trumpet': 'Abajurul plisat strălucind cald deasupra trompetei',
-				'Sold · a similar one can be made': 'Vândută · se poate face una asemănătoare',
-				'A piston and its connecting rod out of the same engine, cleaned of oil but not polished. The rod arches over the piston and holds a spun steel dome by its small end.': 'Un piston și biela lui, din același motor, curățate de ulei, dar nelustruite. Biela se arcuiește peste piston și ține de capătul mic o cupolă din oțel fasonat.',
-				'approx. 450 mm': 'cca. 450 mm', 'Spun steel dome': 'Cupolă din oțel fasonat',
-				'Long filament under the dome. The flex leaves the piston through its pin bore.': 'Filament lung sub cupolă. Cablul iese din piston prin orificiul bolțului.',
-				'The Conrod lamp lit at night on a wooden desk, the dome shade glowing over a filament bulb': 'Lampa Biela aprinsă noaptea pe un birou de lemn, cu cupola luminând peste un bec cu filament',
+				'Lit by the armchair. The bell sits in a turned wooden plinth.': 'Aprinsă lângă fotoliu. Pavilionul stă într-un soclu de lemn strunjit.',
+				'The Trumpet lamp lit on a side table beside a leather armchair, standing on its bell on a round wooden plinth': 'Lampa Trompeta aprinsă pe o măsuță lângă un fotoliu de piele, sprijinită pe pavilion pe un soclu rotund de lemn',
 				'Available · in the studio': 'Disponibilă · în atelier',
-				'A connecting rod stood upright in its piston, the way it ran in the engine, under a square steel shade cut with bare branches. Lit, it throws the branches across the wall.': 'O bielă ridicată drept în pistonul ei, cum lucra în motor, sub un abajur pătrat din oțel decupat cu ramuri golașe. Aprinsă, aruncă ramurile pe perete.',
-				'approx. 520 mm': 'cca. 520 mm', 'Cut steel, 140 × 140 mm': 'Oțel decupat, 140 × 140 mm',
-				'By the window': 'Lângă fereastră',
-				'Lit in the afternoon. The branches in the steel land on the wall behind.': 'Aprinsă după-amiaza. Ramurile din oțel se așază pe peretele din spate.',
-				'The Canopy lamp lit on a wooden table by a window, branch shadows on the wall behind it': 'Lampa Coroana aprinsă pe o masă de lemn lângă fereastră, cu umbre de ramuri pe peretele din spate'
+				'A bleached driftwood branch rises from a pale wooden board and reaches out over it. From its tip hangs a square steel lantern cut with bare trees; a log slice on the trunk holds a small plant.': 'O creangă albită de ape se ridică dintr-o placă de lemn deschis și se întinde peste ea. De vârf atârnă un felinar pătrat din oțel decupat cu copaci golași; o felie de buștean prinsă de trunchi ține o plantă mică.',
+				'approx. 500 mm': 'cca. 500 mm', 'Cut steel lantern, tree pattern': 'Felinar din oțel decupat, model de copaci',
+				'The trees in the steel glow amber. The flex winds along the branch to the lantern.': 'Copacii din oțel se aprind în chihlimbariu. Cablul se înfășoară pe creangă până la felinar.',
+				'A cast-iron shade off an old factory floor, rust and rivets left as found. A wire cage guards the filament bulb; it hangs on a steel chain.': 'Un abajur din fontă de pe podeaua unei fabrici vechi, cu rugina și niturile lăsate cum au fost găsite. Un grilaj de sârmă apără becul cu filament; atârnă pe un lanț de oțel.',
+				'Size': 'Dimensiune', 'Hanging': 'Suspendare', 'approx. Ø 400 mm': 'cca. Ø 400 mm', '1 m steel chain': 'Lanț de oțel de 1 m',
+				'Over the table': 'Deasupra mesei',
+				'Rust and rivets left exactly as found. The cage keeps the filament safe.': 'Rugina și niturile, lăsate exact cum au fost găsite. Grilajul ține filamentul la adăpost.',
+				'Hung low over a long table. One lamp holds the whole room.': 'Atârnată jos deasupra unei mese lungi. O singură lampă ține toată camera.',
+				'The Foundry pendant hanging on a chain over a long wooden dining table in a brick loft': 'Lustra Turnătoria atârnând pe lanț deasupra unei mese lungi de lemn, într-un loft din cărămidă',
+				'The Lantern lit on a wooden desk, the steel lantern cut with trees hanging from the tip of a driftwood branch': 'Felinarul aprins pe un birou de lemn, cu felinarul din oțel decupat cu copaci atârnând de vârful unei crengi aduse de ape'
 			};
 			var lang = 'en';
 			try { if (localStorage.getItem('lang') === 'ro') lang = 'ro'; } catch (e) { }
@@ -3392,16 +3613,16 @@
 			langBtns.forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.lang !== lang) setLang(b.dataset.lang); }); });
 			/* ---- the hero carousel: one lamp after another, a different photograph of it each time round ---- */
 			var hero = document.querySelector('.hero-photo'), heroBtn = hero.querySelector('.hero-open');
-			var heroTagEl = document.getElementById('hero-tag');
 			var HERO_KEYS = Object.keys(PIECES), HERO_MS = 3000;
+			// the photographs the hero shows: a piece's own, minus any flagged noHero
+			var HERO_PH = {}; HERO_KEYS.forEach(function (k) { HERO_PH[k] = PIECES[k].photos.filter(function (ph) { return !ph.noHero; }); });
 			var heroAt = { key: HERO_KEYS[0], i: 0 }, heroImg = heroBtn.querySelector('img'), heroNext = null;
 			var heroSeen = {}; HERO_KEYS.forEach(function (k) { heroSeen[k] = k === heroAt.key ? 1 : 0; });
 			var heroT = 0, heroLast = 0, heroRaf = 0, heroBusy = false, heroHover = false, heroFocus = false;
 			var heroOnScreen = !('IntersectionObserver' in window);
 
 			function heroTag() {
-				var p = PIECES[heroAt.key], ph = p.photos[heroAt.i];
-				heroTagEl.firstChild.textContent = t(p.name) + ' · ' + t(ph.title);
+				var ph = HERO_PH[heroAt.key][heroAt.i];
 				heroImg.alt = t(ph.alt);
 				heroBtn.setAttribute('aria-label', document.querySelector('.lot[data-piece="' + heroAt.key + '"] .stack').getAttribute('aria-label'));
 			}
@@ -3411,14 +3632,14 @@
 
 			function heroLoad(k, i) {
 				var img = new Image();
-				img.alt = ''; img.decoding = 'async'; img.draggable = false; img.src = PIECES[k].photos[i].src;
+				img.alt = ''; img.decoding = 'async'; img.draggable = false; img.src = HERO_PH[k][i].src;
 				return { key: k, i: i, img: img, ready: img.decode ? img.decode().catch(function () { }) : Promise.resolve() };
 			}
 
 			// load and decode the next photograph while the current one is on show
 			function heroPrep() {
 				var k = HERO_KEYS[(HERO_KEYS.indexOf(heroHist[heroHist.length - 1].key) + 1) % HERO_KEYS.length];
-				var i = heroSeen[k] % PIECES[k].photos.length;
+				var i = heroSeen[k] % HERO_PH[k].length;
 				heroSeen[k] = i + 1;
 				heroNext = heroLoad(k, i);
 			}
@@ -3433,7 +3654,7 @@
 				if (heroPos > 0) return { n: heroLoad(heroHist[heroPos - 1].key, heroHist[heroPos - 1].i), commit: function () { heroPos--; } };
 				// back past the first one: the piece before it, a photograph not yet shown this way
 				var k = HERO_KEYS[(HERO_KEYS.indexOf(heroAt.key) + HERO_KEYS.length - 1) % HERO_KEYS.length];
-				var len = PIECES[k].photos.length, b = heroBackSeen[k] || 0, m = heroLoad(k, len - 1 - b % len);
+				var len = HERO_PH[k].length, b = heroBackSeen[k] || 0, m = heroLoad(k, len - 1 - b % len);
 				return { n: m, commit: function () { heroBackSeen[k] = b + 1; heroHist.unshift({ key: m.key, i: m.i }); } };
 			}
 
@@ -3448,17 +3669,16 @@
 					void n.img.offsetWidth;
 					n.img.classList.add('go');
 					old.alt = ''; old.classList.add('leaving');
-					heroTagEl.classList.add('swap');
 					heroAt = { key: n.key, i: n.i }; heroImg = n.img;
 					heroT = 0;
-					var t1 = setTimeout(function () { heroTag(); heroTagEl.classList.remove('swap'); }, 450);
+					var t1 = setTimeout(function () { heroTag(); }, 450);
 					// the count to the next one starts once the blind has fully crossed
 					var t2 = setTimeout(function () { heroBusy = false; }, 1300);
 					var t3 = setTimeout(function () { heroFinish(); }, 2200);
 					// a drag that arrives mid-wipe skips straight to the end of it
 					heroFinish = function () {
 						clearTimeout(t1); clearTimeout(t2); clearTimeout(t3);
-						heroTag(); heroTagEl.classList.remove('swap');
+						heroTag();
 						if (old.parentNode) old.parentNode.removeChild(old);
 						n.img.className = '';
 						heroBusy = false; heroFinish = null;
@@ -3561,12 +3781,45 @@
 				}
 				tm = setTimeout(heroFinish, 330);
 			}
+			// the hover arrows: slide one photograph along, through every lamp in turn
+			function heroStep(dir) {
+				if (heroPending || (heroDrag && heroDrag.moved)) return;
+				if (heroFinish) heroFinish();
+				var tg = heroTarget(dir), n = tg.n, cur = heroImg, w = heroBtn.clientWidth, tm;
+				heroBusy = true; heroPending = true;
+				n.ready.then(function () {
+					heroPending = false;
+					n.img.className = ''; n.img.style.transition = 'none';
+					n.img.style.transform = 'translateX(' + (dir * w) + 'px)';
+					heroBtn.appendChild(n.img);
+					void n.img.offsetWidth;
+					cur.style.transition = n.img.style.transition = 'transform .6s cubic-bezier(.2, .8, .2, 1)';
+					cur.style.transform = 'translateX(' + (-dir * w) + 'px)';
+					n.img.style.transform = 'translateX(0px)';
+					tg.commit();
+					cur.alt = '';
+					heroAt = { key: n.key, i: n.i }; heroImg = n.img;
+					heroTag();
+					heroT = 0;
+					heroFinish = function () {
+						clearTimeout(tm);
+						if (cur.parentNode) cur.parentNode.removeChild(cur);
+						cur.style.transition = cur.style.transform = '';
+						n.img.style.transition = n.img.style.transform = '';
+						heroBusy = false; heroFinish = null;
+					};
+					tm = setTimeout(heroFinish, 620);
+				});
+			}
+			hero.querySelector('.hero-arrow.prev').addEventListener('click', function () { heroStep(-1); });
+			hero.querySelector('.hero-arrow.next').addEventListener('click', function () { heroStep(1); });
+
 			heroBtn.addEventListener('pointerup', heroEndDrag);
 			heroBtn.addEventListener('pointercancel', heroEndDrag);
 			heroBtn.addEventListener('dragstart', function (e) { e.preventDefault(); });
 			heroBtn.addEventListener('click', function (e) {
 				if (heroDragged) { heroDragged = false; e.preventDefault(); return; }
-				openDeck(document.querySelector('.lot[data-piece="' + heroAt.key + '"]'), heroBtn, heroAt.i);
+				openDeck(document.querySelector('.lot[data-piece="' + heroAt.key + '"]'), heroBtn, PIECES[heroAt.key].photos.indexOf(HERO_PH[heroAt.key][heroAt.i]));
 			});
 			document.addEventListener('visibilitychange', function () { heroLast = 0; });
 			// stop when the hero is scrolled away, or hidden on a phone
@@ -3586,6 +3839,7 @@
 				if (el.classList.contains('in')) return;
 				el.classList.add('in');
 				if (rev) rev.unobserve(el);
+				if (el.classList.contains('lot')) Array.prototype.forEach.call(document.querySelectorAll('.lot.rv'), reveal);
 			}
 			// everything that will be on screen once the page rests at y
 			function revealAt(y) {
@@ -3601,7 +3855,8 @@
 					if (e.target === el && e.propertyName === 'opacity' && el.classList.contains('in')) el.classList.add('settled');
 				});
 			});
-			if ('IntersectionObserver' in window && !reduce) {
+			// motion plays whatever the system's reduce-motion setting, like the videos and the section glide
+			if ('IntersectionObserver' in window) {
 				rev = new IntersectionObserver(function (entries) {
 					entries.forEach(function (en) { if (en.isIntersecting) reveal(en.target); });
 				}, window.matchMedia('(max-width:620px)').matches ? { rootMargin: '0px 0px -2% 0px', threshold: 0.02 } : { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
@@ -3644,6 +3899,39 @@
 			window.addEventListener('resize', pull);
 			if (document.fonts && document.fonts.ready) document.fonts.ready.then(pull);
 			pull();
+
+			/* ---- phone: the collection as a swipeable row, the centred lamp full size, its neighbours eased back ---- */
+			var lotsEl = document.querySelector('.lots'), lotEls = Array.prototype.slice.call(lotsEl.querySelectorAll('.lot'));
+			var lotDots = document.createElement('div'), lotTick = false, lotOn = -1;
+			lotDots.className = 'lots-dots';
+			lotDots.setAttribute('aria-hidden', 'true');
+			lotEls.forEach(function (l) {
+				var b = document.createElement('button');
+				b.type = 'button'; b.tabIndex = -1;
+				b.addEventListener('click', function () {
+					lotsEl.scrollTo({ left: l.offsetLeft - (lotsEl.clientWidth - l.offsetWidth) / 2, behavior: 'smooth' });
+				});
+				lotDots.appendChild(b);
+			});
+			lotsEl.parentNode.insertBefore(lotDots, lotsEl.nextSibling);
+			function lotPaint() {
+				lotTick = false;
+				if (!phone.matches) { lotEls.forEach(function (l) { l.style.removeProperty('--k'); l.style.removeProperty('--o'); }); return; }
+				var mid = lotsEl.scrollLeft + lotsEl.clientWidth / 2, best = 0, bestD = Infinity;
+				lotEls.forEach(function (l, i) {
+					var off = Math.abs(l.offsetLeft + l.offsetWidth / 2 - mid), d = Math.min(1, off / (l.offsetWidth + 14));
+					l.style.setProperty('--k', (1 - d * 0.08).toFixed(4));
+					l.style.setProperty('--o', (1 - d * 0.6).toFixed(3));
+					if (off < bestD) { bestD = off; best = i; }
+				});
+				if (best !== lotOn) {
+					lotOn = best;
+					Array.prototype.forEach.call(lotDots.children, function (b, i) { b.setAttribute('aria-current', i === best ? 'true' : 'false'); });
+				}
+			}
+			lotsEl.addEventListener('scroll', function () { if (!lotTick) { lotTick = true; requestAnimationFrame(lotPaint); } }, { passive: true });
+			window.addEventListener('resize', lotPaint);
+			lotPaint();
 		})();
 	</script>
 
@@ -3666,10 +3954,9 @@
 						['Price', '<b>€240–290</b>, depends on the branch, one of one']
 					],
 					photos: [
-						{ src: 'light-and-matter/assets/arc/arc-lit.jpg', title: 'Lit', cap: 'Squirrel-cage filament, 2700 K, dimmed to about half.', alt: 'The Arc at night, the filament lit, throwing warm light across the wall' },
-						{ src: 'light-and-matter/assets/arc/arc-bench.jpg', title: 'On the bench', cap: 'Finished that afternoon. Globe bulb, hemp rope run the length of the branch.', alt: 'The Arc on a workbench beside screwdrivers and tape, globe bulb hanging from a brass socket' },
-						{ src: 'light-and-matter/assets/arc/arc-garden.jpg', title: 'In the yard', cap: 'Antique-brass socket with a key switch. The branch was dry by May.', alt: 'The Arc outdoors in a garden, the workshop building behind it' },
-						{ src: 'light-and-matter/assets/arc/arc-room.jpg', title: 'In the room', cap: 'ST64 amber bulb. 280 mm of shelf, and it holds the whole corner.', alt: 'The Arc indoors on a shelf next to framed pictures, unlit, with an amber Edison bulb' }
+						{ src: 'light-and-matter/assets/arc/arc-glow.jpg', title: 'In the evening', cap: 'Lit among the cushions and the candles. Warm enough to read by, soft enough to leave on.', alt: 'The Arc glowing on a coffee table in a cosy living room, a plant and a candle beside it' },
+						{ src: 'light-and-matter/assets/arc/arc-room.jpg', title: 'In the room', cap: 'ST64 amber bulb. 280 mm of shelf, and it holds the whole corner.', alt: 'The Arc indoors on a shelf next to framed pictures, unlit, with an amber Edison bulb' },
+						{ src: 'light-and-matter/assets/arc/arc-shelf.jpg', title: 'On the sideboard', cap: 'Teardrop filament under the brass socket. The rope runs the whole curve down to the bark.', alt: 'The Arc lit on a wooden sideboard, the hemp rope wound along the branch down to the bark-edged log base' }
 					]
 				},
 				trumpet: {
@@ -3687,43 +3974,41 @@
 						['Price', '<b>€340</b>, one of one']
 					],
 					photos: [
-						{ src: 'light-and-matter/assets/trumpet/trumpet.jpg', title: 'In the corner', cap: 'Lit at dusk beside the sofa. The bell sits in a turned wooden plinth.', alt: 'The Trumpet lamp lit beside a sofa, standing on its bell on a round wooden plinth' },
-						{ src: 'light-and-matter/assets/trumpet/trumpet-valves.jpg', title: 'The valves', cap: 'Left as they came out of the case: worn lacquer, pistons that still press.', alt: 'Close view of the trumpet valves and tubing under the lamp shade' },
-						{ src: 'light-and-matter/assets/trumpet/trumpet-shade.jpg', title: 'The shade', cap: 'A pleated drum over a warm filament. The weave throws a soft grid of light.', alt: 'The pleated drum shade glowing warm above the trumpet' }
+						{ src: 'light-and-matter/assets/trumpet/trumpet-room.jpg', title: 'In the corner', cap: 'Lit by the armchair. The bell sits in a turned wooden plinth.', alt: 'The Trumpet lamp lit on a side table beside a leather armchair, standing on its bell on a round wooden plinth' }
 					]
 				},
-				conrod: {
-					no: '03', name: 'Conrod', price: '<s>€180</s>', status: 'Sold · a similar one can be made', sold: true,
-					lede: 'The piston and the rod came out of the same engine, and they stay together here. Both were cleaned of oil and left with their machining marks and pitting. The big end sits bolted on the piston, the small end carries a spun steel dome, and the flex leaves through the pin bore. This one is sold; the next will come from a different engine, so no two are the same.',
+				lantern: {
+					no: '03', name: 'The Lantern', price: 'On request', status: 'Available · in the studio',
+					lede: 'A driftwood branch the river had already bleached, stood in a pale wooden board and left to reach out over it the way it grew. The lantern hangs from the tip: blackened steel cut with a winter wood, so the light comes through the trees. A slice of log on the trunk gives a small plant somewhere to sit.',
 					rows: [
-						['Height', '<b>approx. 450 mm</b> · base Ø 90 mm'],
-						['Body', 'Engine piston and connecting rod, cleaned, unpolished'],
-						['Shade', 'Spun steel dome, raw finish'],
-						['Socket', 'Brass E27 inside the dome'],
+						['Height', '<b>approx. 500 mm</b> · board 450 × 220 mm'],
+						['Arm', 'Bleached driftwood branch, dried and oiled'],
+						['Base', 'Pale wooden board, felt-footed'],
+						['Shade', 'Square lantern in blackened steel, cut with a tree pattern'],
+						['Socket', 'E27 inside the lantern'],
 						['Bulb', '<b>4 W</b> filament LED · <b>2700 K</b> · dimmable · included'],
-						['Cord', '2 m black braided flex, inline switch'],
-						['Weight', '<b>approx. 2.4 kg</b>'],
-						['Price', '<b>€180</b>, sold · a similar one can be made']
+						['Cord', '2 m braided flex wound along the branch, inline switch'],
+						['Price', 'On request, one of one']
 					],
 					photos: [
-						{ src: 'light-and-matter/assets/conrod/conrod.jpg', title: 'Lit', cap: 'Long filament under the dome. The flex leaves the piston through its pin bore.', alt: 'The Conrod lamp lit at night on a wooden desk, the dome shade glowing over a filament bulb' }
+						{ src: 'light-and-matter/assets/lantern/lantern.jpg', title: 'Lit', cap: 'The trees in the steel glow amber. The flex winds along the branch to the lantern.', alt: 'The Lantern lit on a wooden desk, the steel lantern cut with trees hanging from the tip of a driftwood branch' }
 					]
 				},
-				canopy: {
-					no: '04', name: 'Canopy', price: '€320', status: 'Available · in the studio',
-					lede: 'The rod stands straight up out of its piston, the way it ran in the engine. On top sits a square shade in blackened steel, cut with bare branches, so the lamp reads as a small tree in iron: roots in the piston, trunk in the rod. Lit, the branches land on the wall around it.',
+				foundry: {
+					no: '04', name: 'The Foundry', price: 'On request', status: 'Available · in the studio',
+					lede: 'A cast-iron shade off an old factory floor. I cleaned it, sealed it with clear lacquer and left the rust and the rivets alone. A wire cage guards the filament bulb, and the lamp hangs on a steel chain with the braided flex running alongside.',
 					rows: [
-						['Height', '<b>approx. 520 mm</b> · base Ø 90 mm'],
-						['Body', 'Engine piston and connecting rod, cleaned, unpolished'],
-						['Shade', 'Blackened steel cut with a branch pattern, 140 × 140 mm'],
-						['Socket', 'Brass E27 inside the shade'],
+						['Size', '<b>approx. Ø 400 mm</b> · chain 1 m'],
+						['Shade', 'Cast iron, rust and rivets left as found, clear-lacquered'],
+						['Cage', 'Steel wire guard around the bulb'],
+						['Socket', 'E27 inside the shade'],
 						['Bulb', '<b>4 W</b> filament LED · <b>2700 K</b> · dimmable · included'],
-						['Cord', '2 m black braided flex, inline switch'],
-						['Weight', '<b>approx. 2.2 kg</b>'],
-						['Price', '<b>€320</b>, one of one']
+						['Hanging', '1 m steel chain, braided flex'],
+						['Price', 'On request, one of one']
 					],
 					photos: [
-						{ src: 'light-and-matter/assets/canopy/canopy.jpg', title: 'By the window', cap: 'Lit in the afternoon. The branches in the steel land on the wall behind.', alt: 'The Canopy lamp lit on a wooden table by a window, branch shadows on the wall behind it' }
+						{ src: 'light-and-matter/assets/foundry/foundry-lit.jpg', title: 'Lit', cap: 'Rust and rivets left exactly as found. The cage keeps the filament safe.', alt: 'A rusted cast-iron factory pendant on a chain, a wire cage around a lit filament bulb, hanging under timber beams' },
+						{ src: 'light-and-matter/assets/foundry/foundry-room.jpg', title: 'Over the table', cap: 'Hung low over a long table. One lamp holds the whole room.', alt: 'The Foundry pendant hanging on a chain over a long wooden dining table in a brick loft' }
 					]
 				}
 			};
@@ -3734,10 +4019,9 @@
 				'Close': 'Închide', 'Previous photograph': 'Fotografia anterioară', 'Next photograph': 'Fotografia următoare',
 				'Photograph': 'Fotografia', 'Photograph to come': 'Fotografie în curând', 'Photograph to come.': 'Fotografie în curând.',
 				'Enquire about this piece': 'Întreabă de această piesă', 'Commission a similar one': 'Comandă una asemănătoare',
-				'The Arc': 'Arcul', 'The Trumpet': 'Trompeta', 'Conrod': 'Biela', 'Canopy': 'Coroana',
+				'The Arc': 'Arcul', 'The Trumpet': 'Trompeta', 'The Lantern': 'Felinarul', 'The Foundry': 'Turnătoria',
 				'Built to the branch · 3–5 weeks': 'După forma crengii · 3–5 săptămâni',
 				'One of one · in the studio': 'Unicat · în atelier',
-				'Sold · a similar one can be made': 'Vândută · se poate face una asemănătoare',
 				'Available · in the studio': 'Disponibilă · în atelier',
 
 				'Height': 'Înălțime', 'Arm': 'Braț', 'Base': 'Bază', 'Socket': 'Dulie', 'Bulb': 'Bec', 'Cord': 'Cablu', 'Weight': 'Greutate', 'Price': 'Preț',
@@ -3756,12 +4040,14 @@
 				'Lit': 'Aprinsă', 'On the bench': 'Pe bancul de lucru', 'In the yard': 'În curte', 'In the room': 'În cameră',
 				'Squirrel-cage filament, 2700 K, dimmed to about half.': 'Filament „colivie”, 2700 K, redus cam la jumătate.',
 				'The Arc at night, the filament lit, throwing warm light across the wall': 'Arcul noaptea, cu filamentul aprins, aruncând lumină caldă pe perete',
-				'Finished that afternoon. Globe bulb, hemp rope run the length of the branch.': 'Terminată în aceeași după-amiază. Bec glob, frânghie de cânepă pe toată lungimea crengii.',
-				'The Arc on a workbench beside screwdrivers and tape, globe bulb hanging from a brass socket': 'Arcul pe bancul de lucru, lângă șurubelnițe și bandă adezivă, cu un bec glob atârnând dintr-o dulie de alamă',
-				'Antique-brass socket with a key switch. The branch was dry by May.': 'Dulie din alamă patinată, cu comutator rotativ. Până în mai, creanga era uscată.',
-				'The Arc outdoors in a garden, the workshop building behind it': 'Arcul afară, în grădină, cu clădirea atelierului în spate',
 				'ST64 amber bulb. 280 mm of shelf, and it holds the whole corner.': 'Bec ST64 chihlimbariu. 280 mm de raft și umple tot colțul.',
 				'The Arc indoors on a shelf next to framed pictures, unlit, with an amber Edison bulb': 'Arcul în casă, pe un raft lângă tablouri înrămate, stins, cu un bec Edison chihlimbariu',
+				'On the sideboard': 'Pe comodă',
+				'Teardrop filament under the brass socket. The rope runs the whole curve down to the bark.': 'Filament în formă de picătură sub dulia de alamă. Frânghia urmează toată curba până la scoarță.',
+				'The Arc lit on a wooden sideboard, the hemp rope wound along the branch down to the bark-edged log base': 'Arcul aprins pe o comodă de lemn, cu frânghia de cânepă înfășurată pe creangă până la baza din buștean cu scoarță',
+				'In the evening': 'Seara',
+				'Lit among the cushions and the candles. Warm enough to read by, soft enough to leave on.': 'Aprinsă printre perne și lumânări. Destul de caldă cât să citești la ea, destul de blândă cât s-o lași aprinsă.',
+				'The Arc glowing on a coffee table in a cosy living room, a plant and a candle beside it': 'Arcul luminând pe o măsuță de cafea într-o sufragerie primitoare, cu o plantă și o lumânare alături',
 
 				// the trumpet
 				'Retired from a brass band with its valves still moving. The lacquer is worn exactly where the hands held it, and it stays that way. The bell sits in a recess turned into the plinth, and the flex runs up the leadpipe to the shade, so no wire crosses the brass.': 'Retrasă dintr-o fanfară, cu pistoanele încă mobile. Lacul e tocit exact acolo unde au ținut-o mâinile și așa rămâne. Pavilionul stă într-un lăcaș strunjit în soclu, iar cablul urcă pe țeava de suflat până la abajur, așa că niciun fir nu trece peste alamă.',
@@ -3774,36 +4060,37 @@
 				'2 m black braided flex along the leadpipe, inline switch': '2 m de cablu textil negru de-a lungul țevii de suflat, întrerupător pe fir',
 				'<b>approx. 3.5 kg</b>': '<b>cca. 3,5 kg</b>',
 				'<b>€340</b>, one of one': '<b>€340</b>, unicat',
-				'In the corner': 'În colț', 'The valves': 'Pistoanele', 'The shade': 'Abajurul',
-				'Lit at dusk beside the sofa. The bell sits in a turned wooden plinth.': 'Aprinsă la apus, lângă canapea. Pavilionul stă într-un soclu de lemn strunjit.',
-				'The Trumpet lamp lit beside a sofa, standing on its bell on a round wooden plinth': 'Lampa Trompeta aprinsă lângă o canapea, sprijinită pe pavilion pe un soclu rotund de lemn',
-				'Left as they came out of the case: worn lacquer, pistons that still press.': 'Lăsate cum au ieșit din cutie: lac tocit, pistoane care încă se apasă.',
-				'Close view of the trumpet valves and tubing under the lamp shade': 'Detaliu cu pistoanele și țevile trompetei sub abajur',
-				'A pleated drum over a warm filament. The weave throws a soft grid of light.': 'Un cilindru plisat peste un filament cald. Țesătura aruncă o rețea fină de lumină.',
-				'The pleated drum shade glowing warm above the trumpet': 'Abajurul plisat strălucind cald deasupra trompetei',
+				'In the corner': 'În colț',
+				'Lit by the armchair. The bell sits in a turned wooden plinth.': 'Aprinsă lângă fotoliu. Pavilionul stă într-un soclu de lemn strunjit.',
+				'The Trumpet lamp lit on a side table beside a leather armchair, standing on its bell on a round wooden plinth': 'Lampa Trompeta aprinsă pe o măsuță lângă un fotoliu de piele, sprijinită pe pavilion pe un soclu rotund de lemn',
 
-				// the conrod
-				'The piston and the rod came out of the same engine, and they stay together here. Both were cleaned of oil and left with their machining marks and pitting. The big end sits bolted on the piston, the small end carries a spun steel dome, and the flex leaves through the pin bore. This one is sold; the next will come from a different engine, so no two are the same.': 'Pistonul și biela au ieșit din același motor și aici rămân împreună. Amândouă au fost curățate de ulei și lăsate cu urmele de prelucrare și cu porii din metal. Capul mare al bielei e prins cu șuruburi pe piston, capul mic ține o cupolă din oțel fasonat, iar cablul iese prin orificiul bolțului. Aceasta e vândută; următoarea va veni dintr-un alt motor, așa că niciuna nu seamănă cu alta.',
-				'<b>approx. 450 mm</b> · base Ø 90 mm': '<b>cca. 450 mm</b> · bază Ø 90 mm',
-				'Engine piston and connecting rod, cleaned, unpolished': 'Piston și bielă de motor, curățate, nelustruite',
-				'Spun steel dome, raw finish': 'Cupolă din oțel fasonat, finisaj brut',
-				'Brass E27 inside the dome': 'E27 din alamă, în interiorul cupolei',
-				'2 m black braided flex, inline switch': '2 m de cablu textil negru, întrerupător pe fir',
-				'<b>approx. 2.4 kg</b>': '<b>cca. 2,4 kg</b>',
-				'<b>€180</b>, sold · a similar one can be made': '<b>€180</b>, vândută · se poate face una asemănătoare',
-				'Long filament under the dome. The flex leaves the piston through its pin bore.': 'Filament lung sub cupolă. Cablul iese din piston prin orificiul bolțului.',
-				'The Conrod lamp lit at night on a wooden desk, the dome shade glowing over a filament bulb': 'Lampa Biela aprinsă noaptea pe un birou de lemn, cu cupola luminând peste un bec cu filament',
 
-				// the canopy
-				'The rod stands straight up out of its piston, the way it ran in the engine. On top sits a square shade in blackened steel, cut with bare branches, so the lamp reads as a small tree in iron: roots in the piston, trunk in the rod. Lit, the branches land on the wall around it.': 'Biela stă dreaptă în pistonul ei, cum lucra în motor. Deasupra stă un abajur pătrat din oțel înnegrit, decupat cu ramuri golașe, așa că lampa se citește ca un copac mic de fier: rădăcinile în piston, trunchiul în bielă. Aprinsă, ramurile se așază pe pereții din jur.',
-				'<b>approx. 520 mm</b> · base Ø 90 mm': '<b>cca. 520 mm</b> · bază Ø 90 mm',
-				'Blackened steel cut with a branch pattern, 140 × 140 mm': 'Oțel înnegrit, decupat cu model de ramuri, 140 × 140 mm',
-				'Brass E27 inside the shade': 'E27 din alamă, în interiorul abajurului',
-				'<b>approx. 2.2 kg</b>': '<b>cca. 2,2 kg</b>',
-				'<b>€320</b>, one of one': '<b>€320</b>, unicat',
-				'By the window': 'Lângă fereastră',
-				'Lit in the afternoon. The branches in the steel land on the wall behind.': 'Aprinsă după-amiaza. Ramurile din oțel se așază pe peretele din spate.',
-				'The Canopy lamp lit on a wooden table by a window, branch shadows on the wall behind it': 'Lampa Coroana aprinsă pe o masă de lemn lângă fereastră, cu umbre de ramuri pe peretele din spate'
+
+				// the lantern
+				'On request': 'La cerere',
+				'A driftwood branch the river had already bleached, stood in a pale wooden board and left to reach out over it the way it grew. The lantern hangs from the tip: blackened steel cut with a winter wood, so the light comes through the trees. A slice of log on the trunk gives a small plant somewhere to sit.': 'O creangă pe care râul o albise deja, înfiptă într-o placă de lemn deschis și lăsată să se întindă peste ea așa cum a crescut. Felinarul atârnă de vârf: oțel înnegrit decupat cu o pădure de iarnă, așa că lumina trece printre copaci. O felie de buștean prinsă de trunchi îi dă unei plante mici un loc unde să stea.',
+				'<b>approx. 500 mm</b> · board 450 × 220 mm': '<b>cca. 500 mm</b> · placă 450 × 220 mm',
+				'Bleached driftwood branch, dried and oiled': 'Creangă albită adusă de ape, uscată și uleiată',
+				'Pale wooden board, felt-footed': 'Placă de lemn deschis, tălpi de pâslă',
+				'Square lantern in blackened steel, cut with a tree pattern': 'Felinar pătrat din oțel înnegrit, decupat cu model de copaci',
+				'E27 inside the lantern': 'E27 în interiorul felinarului',
+				'2 m braided flex wound along the branch, inline switch': '2 m de cablu textil înfășurat pe creangă, întrerupător pe fir',
+				'On request, one of one': 'La cerere, unicat',
+				'The trees in the steel glow amber. The flex winds along the branch to the lantern.': 'Copacii din oțel se aprind în chihlimbariu. Cablul se înfășoară pe creangă până la felinar.',
+				'A cast-iron shade off an old factory floor, rust and rivets left as found. A wire cage guards the filament bulb; it hangs on a steel chain.': 'Un abajur din fontă de pe podeaua unei fabrici vechi, cu rugina și niturile lăsate cum au fost găsite. Un grilaj de sârmă apără becul cu filament; atârnă pe un lanț de oțel.',
+				'Size': 'Dimensiune', 'Hanging': 'Suspendare', 'approx. Ø 400 mm': 'cca. Ø 400 mm', '1 m steel chain': 'Lanț de oțel de 1 m',
+				'Over the table': 'Deasupra mesei',
+				'Rust and rivets left exactly as found. The cage keeps the filament safe.': 'Rugina și niturile, lăsate exact cum au fost găsite. Grilajul ține filamentul la adăpost.',
+				'Hung low over a long table. One lamp holds the whole room.': 'Atârnată jos deasupra unei mese lungi. O singură lampă ține toată camera.',
+				'A rusted cast-iron factory pendant on a chain, a wire cage around a lit filament bulb, hanging under timber beams': 'O lustră industrială din fontă ruginită, pe lanț, cu un grilaj de sârmă în jurul unui bec cu filament aprins, atârnând sub grinzi de lemn',
+				'The Foundry pendant hanging on a chain over a long wooden dining table in a brick loft': 'Lustra Turnătoria atârnând pe lanț deasupra unei mese lungi de lemn, într-un loft din cărămidă',
+				'A cast-iron shade off an old factory floor. I cleaned it, sealed it with clear lacquer and left the rust and the rivets alone. A wire cage guards the filament bulb, and the lamp hangs on a steel chain with the braided flex running alongside.': 'Un abajur din fontă de pe podeaua unei fabrici vechi. L-am curățat, l-am sigilat cu lac transparent și am lăsat rugina și niturile în pace. Un grilaj de sârmă apără becul cu filament, iar lampa atârnă pe un lanț de oțel, cu cablul textil pe lângă.',
+				'Cage': 'Grilaj', '<b>approx. Ø 400 mm</b> · chain 1 m': '<b>cca. Ø 400 mm</b> · lanț 1 m',
+				'Cast iron, rust and rivets left as found, clear-lacquered': 'Fontă, rugina și niturile lăsate cum au fost găsite, lăcuită transparent',
+				'Steel wire guard around the bulb': 'Grilaj din sârmă de oțel în jurul becului',
+				'E27 inside the shade': 'E27 în interiorul abajurului',
+				'1 m steel chain, braided flex': 'Lanț de oțel de 1 m, cablu textil',
+				'The Lantern lit on a wooden desk, the steel lantern cut with trees hanging from the tip of a driftwood branch': 'Felinarul aprins pe un birou de lemn, cu felinarul din oțel decupat cu copaci atârnând de vârful unei crengi aduse de ape'
 			};
 			var ro = false;
 			function tr(s) { return ro && RO[s] || s; }
@@ -3889,7 +4176,7 @@
 				next.setAttribute('aria-label', tr('Next photograph'));
 				document.getElementById('fs-no').textContent = tr('Full specification · ') + piece.no + ' / ' + String(Object.keys(SPECS).length).padStart(2, '0');
 				document.getElementById('fs-title').textContent = tr(piece.name);
-				document.getElementById('fs-price').innerHTML = piece.price;
+				document.getElementById('fs-price').innerHTML = tr(piece.price);
 				var st = document.getElementById('fs-status');
 				st.textContent = tr(piece.status); st.classList.toggle('sold', !!piece.sold);
 				document.getElementById('fs-lede').textContent = tr(piece.lede);
@@ -3970,6 +4257,68 @@
 			}
 			stage.addEventListener('pointerup', endDrag);
 			stage.addEventListener('pointercancel', endDrag);
+		})();
+	</script>
+
+	<!-- ---------- phone: the deck and the specification are sheets; pull one down to put it away ---------- -->
+	<script>
+		(function () {
+			var mq = window.matchMedia('(max-width:820px)');
+			function sheet(root, panel, closeBtn) {
+				var s = null;
+				// the nearest thing under the finger that scrolls on its own, inside the sheet
+				function scrollerOf(el) {
+					for (; el && el !== root; el = el.parentElement) {
+						if (el.scrollHeight > el.clientHeight + 1) {
+							var o = getComputedStyle(el).overflowY;
+							if (o === 'auto' || o === 'scroll') return el;
+						}
+						if (el === panel) break;
+					}
+					return null;
+				}
+				root.addEventListener('touchstart', function (e) {
+					s = null;
+					if (!mq.matches || !root.classList.contains('open') || root.inert || e.touches.length > 1 || !panel.contains(e.target)) return;
+					var t = e.touches[0], now = performance.now();
+					s = { x: t.clientX, y: t.clientY, sc: scrollerOf(e.target), on: false, dy: 0, v: 0, ly: t.clientY, lt: now };
+				}, { passive: true });
+				root.addEventListener('touchmove', function (e) {
+					if (!s) return;
+					var t = e.touches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+					if (!s.on) {
+						// only a downward pull, with whatever is underneath already at its top
+						if ((s.sc && s.sc.scrollTop > 0) || dy < 0 || Math.abs(dx) > Math.abs(dy)) {
+							if (Math.abs(dx) > 6 || Math.abs(dy) > 6) s = null;
+							return;
+						}
+						if (e.cancelable) e.preventDefault();
+						if (dy < 6) return;
+						s.on = true;
+						root.classList.add('sheet-drag');
+					}
+					if (e.cancelable) e.preventDefault();
+					var now = performance.now();
+					s.v = (t.clientY - s.ly) / Math.max(1, now - s.lt); s.ly = t.clientY; s.lt = now;
+					s.dy = Math.max(0, dy);
+					root.style.setProperty('--dy', s.dy + 'px');
+					root.style.setProperty('--dp', Math.min(1, s.dy / panel.offsetHeight).toFixed(3));
+				}, { passive: false });
+				function end() {
+					if (!s) return;
+					var d = s; s = null;
+					if (!d.on) return;
+					// far enough, or flicked: away it goes, from where the finger left it; otherwise it springs back
+					if (d.dy > panel.offsetHeight * 0.2 || (d.v > 0.45 && d.dy > 24)) closeBtn.click();
+					root.classList.remove('sheet-drag');
+					root.style.removeProperty('--dy');
+					root.style.removeProperty('--dp');
+				}
+				root.addEventListener('touchend', end);
+				root.addEventListener('touchcancel', end);
+			}
+			sheet(document.getElementById('lb'), document.querySelector('.lb-panel'), document.getElementById('lb-close'));
+			sheet(document.getElementById('fs'), document.querySelector('.fs-panel'), document.getElementById('fs-close'));
 		})();
 	</script>
 </body>

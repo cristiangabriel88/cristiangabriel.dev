@@ -1,2 +1,5 @@
 node_modules/
 package-lock.json
+
+# Stanley page source masters (large); optimised outputs live in stanley/media
+stanley-src/

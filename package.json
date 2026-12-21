@@ -23,7 +23,8 @@
     "feed": "node scripts/build-feed.js",
     "format": "prettier --write \"src/*.jsx\"",
     "card": "node scripts/make-og-card.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "stanley-media": "node scripts/stanley-media.js"
   },
   "repository": {
     "type": "git",

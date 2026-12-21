@@ -67,6 +67,7 @@
 }
 :root[data-theme="dark"] .tech-cell:hover {
   background: rgba(232, 223, 200, 0.08);
+  box-shadow: 0 12px 20px -14px rgba(143, 181, 122, 0.35);
 }
 :root[data-theme="dark"] .project-card {
   background: rgba(232, 223, 200, 0.04);
@@ -132,15 +133,33 @@
 /* theme toggle — keep the light-green pill recognisable on dark, but tone it
    down so it sits with the page rather than glowing through. */
 :root[data-theme="dark"] .theme-toggle {
-  background: rgba(213, 240, 176, 0.18);
-  border-color: rgba(213, 240, 176, 0.45);
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, rgba(213, 240, 176, 0.2), rgba(213, 240, 176, 0.08));
   color: var(--forest);
-  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.25),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 6px 16px -6px rgba(0, 0, 0, 0.6);
+}
+:root[data-theme="dark"] .theme-toggle::before {
+  background: linear-gradient(160deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(213, 240, 176, 0.18) 75%,
+    rgba(255, 255, 255, 0.3) 100%);
 }
 :root[data-theme="dark"] .theme-toggle:hover {
-  background: rgba(213, 240, 176, 0.32);
-  border-color: var(--forest);
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, rgba(213, 240, 176, 0.32), rgba(213, 240, 176, 0.14));
   color: var(--forest-deep);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.25),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 10px 22px -8px rgba(0, 0, 0, 0.7);
 }
 
 /* ssh easter-egg pill — in dark mode the default forest-deep text on moss-soft

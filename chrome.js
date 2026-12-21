@@ -22,10 +22,57 @@
     }
   }
   function applyTheme(theme) {
-    if (theme === "dark") document.documentElement.setAttribute("data-theme", "dark");else document.documentElement.removeAttribute("data-theme");
+    // Instant, seamless swap: suspend every CSS transition for the one frame
+    // the theme flips, so all colours change together instead of each element
+    // fading at its own speed. (See .theme-switching in styles.css.)
+    const html = document.documentElement;
+    html.classList.add("theme-switching");
+    if (theme === "dark") html.setAttribute("data-theme", "dark");else html.removeAttribute("data-theme");
+    // Force a style flush while transitions are off, then re-enable them.
+    void window.getComputedStyle(html).color;
+    void document.body.offsetHeight;
+    // The accent observer in app.jsx rewrites --forest/--moss in a microtask
+    // right after this; flush again so that lands with transitions still off.
+    requestAnimationFrame(() => {
+      void window.getComputedStyle(html).color;
+      void document.body.offsetHeight;
+      html.classList.remove("theme-switching");
+    });
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch (e) {}
+  }
+
+  // Shared theme store, so the sidebar toggle (desktop) and the footer
+  // toggle (mobile) always show and set the same theme.
+  let currentTheme = readStoredTheme();
+  const themeListeners = new Set();
+  function setSharedTheme(theme) {
+    currentTheme = theme;
+    applyTheme(theme);
+    themeListeners.forEach(fn => fn(theme));
+  }
+  function useTheme() {
+    const [theme, setTheme] = useState(currentTheme);
+    useEffect(() => {
+      themeListeners.add(setTheme);
+      return () => themeListeners.delete(setTheme);
+    }, []);
+    const toggle = () => setSharedTheme(currentTheme === "dark" ? "light" : "dark");
+    return [theme, toggle];
+  }
+  function ThemeToggle({
+    className
+  }) {
+    const [theme, toggleTheme] = useTheme();
+    return /*#__PURE__*/React.createElement("button", {
+      className: className,
+      onClick: toggleTheme,
+      title: theme === "dark" ? "Light mode" : "Dark mode",
+      "aria-label": "Toggle theme"
+    }, /*#__PURE__*/React.createElement(ThemeIcon, {
+      theme: theme
+    }));
   }
 
   // ###### SVG ICON SET ######
@@ -60,8 +107,12 @@
       cy: 4,
       r: 2
     }));
-    if (name === "stack") return /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("path", {
-      d: "M3 12h14M3 16h14M3 8l13 2M5 4l11 4M17 18v3H3v-3"
+    if (name === "spotify") return /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("circle", {
+      cx: 12,
+      cy: 12,
+      r: 10
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M7 9.6c3.3-1 7.2-.7 10 1M7.6 12.9c2.7-.8 5.8-.5 8.2.9M8.2 16c2.1-.6 4.4-.4 6.2.6"
     }));
     if (name === "pin") return /*#__PURE__*/React.createElement("svg", common, /*#__PURE__*/React.createElement("path", {
       d: "M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"
@@ -82,11 +133,9 @@
   function Sidebar({
     onNav
   }) {
-    const [theme, setTheme] = useState(readStoredTheme);
     useEffect(() => {
-      applyTheme(theme);
-    }, [theme]);
-    const toggleTheme = () => setTheme(t => t === "dark" ? "light" : "dark");
+      applyTheme(currentTheme);
+    }, []);
     return /*#__PURE__*/React.createElement("aside", {
       className: "sidebar"
     }, /*#__PURE__*/React.createElement("a", {
@@ -128,7 +177,7 @@
       className: "brand-name"
     }, /*#__PURE__*/React.createElement("span", null, "Cristian"), /*#__PURE__*/React.createElement("span", null, "Gabriel")), /*#__PURE__*/React.createElement("div", {
       className: "brand-role"
-    }, "Software Developer")), /*#__PURE__*/React.createElement("nav", {
+    }, "Creative Technologist & Design Engineer")), /*#__PURE__*/React.createElement("nav", {
       className: "sidebar-socials",
       "aria-label": "Social and contact links"
     }, /*#__PURE__*/React.createElement("a", {
@@ -155,16 +204,16 @@
       className: "social-label"
     }, "LinkedIn")), /*#__PURE__*/React.createElement("a", {
       className: "social",
-      href: "https://stackoverflow.com/users/18754276/cristiangabriel",
+      href: "https://open.spotify.com/artist/7x6SEJAzo7JtDTM9dBUyic",
       target: "_blank",
       rel: "noopener"
     }, /*#__PURE__*/React.createElement("span", {
       className: "social-ico"
     }, /*#__PURE__*/React.createElement(Ico, {
-      name: "stack"
+      name: "spotify"
     })), /*#__PURE__*/React.createElement("span", {
       className: "social-label"
-    }, "Stack Overflow")), /*#__PURE__*/React.createElement("a", {
+    }, "Spotify")), /*#__PURE__*/React.createElement("a", {
       className: "social",
       href: "https://www.google.com/maps/search/?api=1&query=Bucharest%2C+Romania",
       target: "_blank",
@@ -194,12 +243,14 @@
         fontSize: 12,
         letterSpacing: 0
       }
-    }, new Date().getFullYear())), /*#__PURE__*/React.createElement("button", {
-      className: "theme-toggle",
-      onClick: toggleTheme,
-      title: theme === "dark" ? "Light mode" : "Dark mode",
-      "aria-label": "Toggle theme"
-    }, theme === "dark" ? /*#__PURE__*/React.createElement("svg", {
+    }, new Date().getFullYear())), /*#__PURE__*/React.createElement(ThemeToggle, {
+      className: "theme-toggle"
+    })));
+  }
+  function ThemeIcon({
+    theme
+  }) {
+    return theme === "dark" ? /*#__PURE__*/React.createElement("svg", {
       viewBox: "0 0 16 16",
       width: 13,
       height: 13,
@@ -261,7 +312,7 @@
       "aria-hidden": "true"
     }, /*#__PURE__*/React.createElement("path", {
       d: "M 8 1 A 7 7 0 1 0 15 8 A 5 5 0 0 1 8 1 Z"
-    })))));
+    }));
   }
 
   // ###### TOP NAV ######
@@ -326,7 +377,9 @@
       }
     }, "Type ", /*#__PURE__*/React.createElement("span", {
       className: "ssh-word"
-    }, "ssh"), " to open a shell"));
+    }, "ssh"), " to open a shell"), /*#__PURE__*/React.createElement(ThemeToggle, {
+      className: "theme-toggle theme-toggle-mobile"
+    }));
   }
   Object.assign(window, {
     Sidebar,

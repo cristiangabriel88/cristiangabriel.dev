@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>AETHR, Objects for the Senses (concept)</title>
+<meta name="description" content="AETHR is a fictional design house making collectible objects from glass, titanium, light and sound. A concept site by Cristian Gabriel.">
+<meta name="theme-color" content="#050506">
+<meta property="og:title" content="AETHR, Objects for the Senses">
+<meta property="og:description" content="Collectible objects exploring the space between material, perception, and emotion. A concept site.">
+<meta property="og:type" content="website">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<script>
+  // Decide the intro length before first paint: returning visitors get the short version.
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try { if (localStorage.getItem('aethr:visited')) d.classList.add('is-returning'); } catch (e) {}
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduced-motion');
+  })();
+</script>
+  <script type="module" crossorigin src="./assets/index-CSzh42Xn.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Be4jyuhC.css">
+</head>
+<body>
+
+<a class="skip" href="#collection">Skip to the collection</a>
+
+<!-- Liquid glass filters are generated at runtime into this element (see src/ui/glass.ts). -->
+<svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs id="lg-defs">
+    <filter id="paper-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" result="n"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <filter id="menu-displace" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.02" numOctaves="2" seed="3" result="t"/>
+      <feDisplacementMap id="menu-displace-map" in="SourceGraphic" in2="t" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="water" x="-5%" y="-5%" width="110%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.09" numOctaves="2" seed="7" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- Opening sequence. Lives above everything, removed once it has handed over to the hero. -->
+<div class="intro" aria-hidden="true">
+  <div class="intro__beam"><i></i><i></i><i></i></div>
+  <div class="intro__mark" data-wordmark="intro"></div>
+  <p class="intro__line">Objects for the senses</p>
+</div>
+
+<header class="nav" data-nav>
+  <a class="nav__mark" href="#top" aria-label="AETHR, back to the beginning" data-wordmark="nav" data-magnetic></a>
+  <nav class="nav__links lg lg--polished" aria-label="Primary">
+    <a href="#collection" data-link="collection">Collection</a>
+    <a href="#material-studies" data-link="material-studies">Material Studies</a>
+    <a href="#philosophy" data-link="philosophy">Philosophy</a>
+    <a href="#studio" data-link="studio">Studio</a>
+    <span class="nav__thumb" aria-hidden="true"></span>
+  </nav>
+  <div class="nav__tools">
+    <button class="nav__sound lg lg--polished" type="button" aria-pressed="false" data-sound>
+      <span class="nav__sound-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="nav__sound-label">Sound off</span>
+    </button>
+    <button class="nav__menu lg lg--polished" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span class="nav__menu-lines" aria-hidden="true"><i></i><i></i></span>
+      <span class="nav__menu-label">Menu</span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <div class="menu__veil" aria-hidden="true"></div>
+  <div class="menu__inner">
+    <ol class="menu__list">
+      <li><a href="#collection" data-preview="collection"><span class="menu__word">Collection</span><span class="menu__note">Four objects, 2023 to 2026</span></a></li>
+      <li><a href="#material-studies" data-preview="material-studies"><span class="menu__word">Material Studies</span><span class="menu__note">Glass, titanium, obsidian, porcelain</span></a></li>
+      <li><a href="#philosophy" data-preview="philosophy"><span class="menu__word">Philosophy</span><span class="menu__note">Where function ends</span></a></li>
+      <li><a href="#studio" data-preview="studio"><span class="menu__word">Studio</span><span class="menu__note">Rotterdam, by appointment</span></a></li>
+    </ol>
+    <figure class="menu__preview" aria-hidden="true">
+      <div class="menu__frames"></div>
+      <figcaption class="menu__caption"></figcaption>
+    </figure>
+    <div class="menu__foot">
+      <a href="mailto:hello@aethr.studio">hello@aethr.studio</a>
+      <span>Katendrecht, Rotterdam</span>
+      <span>Viewings Tuesday to Saturday</span>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top" data-theme="dark" data-bg="#050506">
+    <div class="hero__sticky">
+      <div class="view view--full" data-view="hero" aria-hidden="true"></div>
+      <h1 class="sr-only">The extraordinary is felt.</h1>
+      <p class="hero__felt" aria-hidden="true" data-light-type>is felt.</p>
+      <div class="hero__copy">
+        <p class="hero__sub">Objects exploring the space between material, perception, and emotion.</p>
+        <p class="hero__edition">Collection 2026<br>Four objects, made in editions of four to twelve.</p>
+      </div>
+      <div class="hero__cue" aria-hidden="true"><span></span></div>
+    </div>
+  </section>
+
+  <!-- ============ COLLECTION ============ -->
+  <section class="collection" id="collection" aria-labelledby="collection-title">
+    <header class="collection__intro" data-theme="dark" data-bg="#050506">
+      <h2 id="collection-title" class="collection__title" data-split>Four objects. Each one asks a single question about light.</h2>
+      <p class="collection__note">Scroll slowly. Every piece has its own room.</p>
+    </header>
+
+    <!-- LUMEN No. 01: full-bleed pinned stage, ends in a macro detail -->
+    <article class="obj obj--lumen" id="lumen" data-theme="dark" data-bg="#070605" aria-labelledby="lumen-name">
+      <div class="obj__stage">
+        <div class="view view--full" data-view="lumen" data-cursor="View" data-open="lumen" aria-hidden="true"></div>
+        <header class="obj__head">
+          <p class="obj__no">No. 01</p>
+          <h3 class="obj__name" id="lumen-name">Lumen</h3>
+        </header>
+        <div class="obj__body">
+          <p class="obj__lede">A lamp that does not light the room. It lights the glass, and lets the glass decide where the light goes.</p>
+          <dl class="obj__spec">
+            <div><dt>Material</dt><dd>Low-iron cast glass, seven panes</dd></div>
+            <div><dt>Source</dt><dd>Hand-wound filament, 2,700 K</dd></div>
+            <div><dt>Size</dt><dd>142 × 58 × 46 cm</dd></div>
+            <div><dt>Edition</dt><dd>8, three remain</dd></div>
+          </dl>
+          <button class="lg lg--polished btn" type="button" data-open="lumen" data-magnetic>View Lumen</button>
+        </div>
+        <p class="obj__macro" aria-live="polite"><span data-macro-caption>Detail: the fourth pane, where eleven millimetres of glass fold the filament into a single line.</span></p>
+      </div>
+    </article>
+
+    <!-- RESONANCE No. 02: horizontal passage along the strings -->
+    <article class="obj obj--resonance" id="resonance" data-theme="dark" data-bg="#0a0b0c" aria-labelledby="resonance-name">
+      <div class="obj__stage">
+        <div class="view view--full" data-view="resonance" data-cursor="Play the strings" aria-hidden="true"></div>
+        <div class="obj__track">
+          <div class="obj__panel obj__panel--title">
+            <p class="obj__no">No. 02</p>
+            <h3 class="obj__name" id="resonance-name">Resonance</h3>
+          </div>
+          <div class="obj__panel">
+            <p class="obj__lede">Ninety-six steel strings held between two titanium rings. Run a hand across them and the room answers.</p>
+            <p class="obj__hint">Move across the strings to play them. Turn sound on in the top bar to hear them.</p>
+          </div>
+          <div class="obj__panel">
+            <dl class="obj__spec">
+              <div><dt>Frame</dt><dd>Brushed titanium, grade 5</dd></div>
+              <div><dt>Strings</dt><dd>96, tensioned to 410 N each</dd></div>
+              <div><dt>Tuning</dt><dd>Pentatonic, rooted on A2 (110 Hz)</dd></div>
+              <div><dt>Size</dt><dd>Ø 120 × 180 cm</dd></div>
+              <div><dt>Edition</dt><dd>6, one remains</dd></div>
+            </dl>
+            <button class="lg lg--polished btn" type="button" data-open="resonance" data-magnetic>View Resonance</button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- VESSEL No. 03: the light room, asymmetric editorial spread -->
+    <article class="obj obj--vessel" id="vessel" data-theme="light" data-bg="#e6e1d6" aria-labelledby="vessel-name">
+      <div class="obj__spread">
+        <div class="obj__frame">
+          <div class="view" data-view="vessel" data-cursor="Drag to turn" aria-hidden="true"></div>
+          <p class="obj__drag" aria-hidden="true">Drag to turn it</p>
+        </div>
+        <div class="obj__text">
+          <p class="obj__numeral" aria-hidden="true">03</p>
+          <header class="obj__head">
+            <p class="obj__no">No. 03</p>
+            <h3 class="obj__name" id="vessel-name">Vessel</h3>
+          </header>
+          <p class="obj__lede">Poured once and never touched again. The colour is not pigment: it is a film of metal oxide a few hundred nanometres thick, and it changes as you walk around it.</p>
+          <dl class="obj__spec">
+            <div><dt>Material</dt><dd>Borosilicate glass, poured</dd></div>
+            <div><dt>Surface</dt><dd>Oxide film, 200 to 900 nm</dd></div>
+            <div><dt>Size</dt><dd>38 × 31 cm, 9.4 kg</dd></div>
+            <div><dt>Edition</dt><dd>12, five remain</dd></div>
+          </dl>
+          <button class="lg lg--polished btn btn--ink" type="button" data-open="vessel" data-magnetic>View Vessel</button>
+        </div>
+      </div>
+      <div class="obj__macro-strip" aria-hidden="true">
+        <div class="view" data-view="vessel-macro"></div>
+        <p>At 40 times, the film reads as weather.</p>
+      </div>
+    </article>
+
+    <!-- ECLIPSE No. 04: kinetic, scroll drives the cycle -->
+    <article class="obj obj--eclipse" id="eclipse" data-theme="dark" data-bg="#060504" aria-labelledby="eclipse-name">
+      <div class="obj__stage">
+        <div class="view view--full" data-view="eclipse" data-cursor="View" data-open="eclipse" aria-hidden="true"></div>
+        <header class="obj__head">
+          <p class="obj__no">No. 04</p>
+          <h3 class="obj__name" id="eclipse-name">Eclipse</h3>
+        </header>
+        <div class="obj__body">
+          <p class="obj__lede">Two forms that never touch. One swallows light, one returns it. Once in every eleven-minute turn, their shadows become one.</p>
+          <dl class="obj__spec">
+            <div><dt>Forms</dt><dd>Obsidian ceramic disc, mirror-polished steel crescent</dd></div>
+            <div><dt>Movement</dt><dd>Silent motor, one turn in 11 minutes</dd></div>
+            <div><dt>Size</dt><dd>210 × 210 cm, wall-mounted</dd></div>
+            <div><dt>Edition</dt><dd>4, two remain</dd></div>
+          </dl>
+          <button class="lg lg--polished btn" type="button" data-open="eclipse" data-magnetic>View Eclipse</button>
+        </div>
+        <p class="obj__clock" aria-hidden="true"><span data-eclipse-clock>00:00</span> of 11:00</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ MATERIAL LABORATORY ============ -->
+  <section class="lab" id="material-studies" data-theme="dark" data-bg="#08090a" aria-labelledby="lab-title">
+    <div class="lab__stage">
+      <div class="view view--full" data-view="lab" data-cursor="Drag to move the light" aria-hidden="true"></div>
+      <header class="lab__head">
+        <h2 class="lab__title" id="lab-title">The Nature of Matter</h2>
+        <p class="lab__intro">One form, four materials. Move the light and watch what each surface does with it.</p>
+      </header>
+
+      <div class="lab__readout" aria-live="polite">
+        <p class="lab__mat-name" data-mat-name>Optical glass</p>
+        <p class="lab__mat-text" data-mat-text>Bends light rather than returning it. At this thickness the edges split white into its spectrum.</p>
+        <dl class="lab__data" data-mat-data></dl>
+      </div>
+
+      <div class="lab__instrument">
+        <div class="lab__selector lg lg--frosted" role="radiogroup" aria-label="Material">
+          <button type="button" role="radio" aria-checked="true" data-mat="glass"><span class="sw sw--glass" aria-hidden="true"></span>Optical glass</button>
+          <button type="button" role="radio" aria-checked="false" data-mat="titanium"><span class="sw sw--titanium" aria-hidden="true"></span>Brushed titanium</button>
+          <button type="button" role="radio" aria-checked="false" data-mat="obsidian"><span class="sw sw--obsidian" aria-hidden="true"></span>Obsidian</button>
+          <button type="button" role="radio" aria-checked="false" data-mat="porcelain"><span class="sw sw--porcelain" aria-hidden="true"></span>Porcelain</button>
+          <span class="lab__selector-glide" aria-hidden="true"></span>
+        </div>
+        <div class="lab__controls">
+          <div class="lab__dial lg lg--polished" role="slider" tabindex="0" aria-label="Light direction" aria-valuemin="0" aria-valuemax="359" aria-valuenow="40" aria-valuetext="Light from 40 degrees">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <g class="lab__ticks"></g>
+              <circle class="lab__dial-ring" cx="60" cy="60" r="38"/>
+              <circle class="lab__dial-knob" cx="60" cy="22" r="5"/>
+            </svg>
+            <span class="lab__dial-label">Light</span>
+          </div>
+          <div class="lab__focal">
+            <label for="focal">Focal length</label>
+            <input id="focal" type="range" min="0" max="1" step="0.001" value="0" aria-valuetext="35 mm">
+            <div class="lab__focal-scale" aria-hidden="true"><span>35</span><span>50</span><span>90</span><span>180 mm</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PHILOSOPHY ============ -->
+  <section class="philo" id="philosophy" data-theme="light" data-bg="#e9e4d9" data-paper aria-labelledby="philo-title">
+    <div class="philo__opening">
+      <h2 class="philo__statement" id="philo-title" data-statement>
+        <span class="philo__line">Design</span>
+        <span class="philo__line philo__line--indent">begins</span>
+        <span class="philo__line">where function</span>
+        <span class="philo__line philo__line--far">ends.</span>
+      </h2>
+    </div>
+
+    <div class="philo__spread philo__spread--a">
+      <figure class="philo__fig philo__fig--wide">
+        <div class="view" data-view="arch-wide" aria-hidden="true"></div>
+        <figcaption>Studio, north wall. 16:40 in late November.</figcaption>
+      </figure>
+      <div class="philo__col">
+        <p data-reveal>A chair is finished when you can sit on it. An object is finished when you cannot stop looking at it. Our work lives in the distance between those two moments.</p>
+      </div>
+    </div>
+
+    <div class="philo__spread philo__spread--b">
+      <figure class="philo__fig philo__fig--slit">
+        <div class="view" data-view="arch-slit" aria-hidden="true"></div>
+        <figcaption>The slit, 9:10.</figcaption>
+      </figure>
+      <div class="philo__col philo__col--b">
+        <p data-reveal>We begin with a material and one question. What does glass do with a shadow? How long can titanium hold a note? Then we take away everything that does not help the answer.</p>
+        <p class="philo__pull" data-reveal>What remains is rarely useful. We hope it is necessary.</p>
+      </div>
+      <figure class="philo__fig philo__fig--close">
+        <div class="view" data-view="arch-close" aria-hidden="true"></div>
+        <figcaption>Porcelain study, unglazed, on the studio floor.</figcaption>
+      </figure>
+    </div>
+
+    <div class="philo__principles">
+      <h3 class="philo__sub">How we work</h3>
+      <ol>
+        <li><span>Light first.</span> Every piece is drawn by the light it will live in before it is drawn as a shape.</li>
+        <li><span>One material, fully.</span> We would rather push a single material to its edge than combine five politely.</li>
+        <li><span>Slow on purpose.</span> Most of our objects take a year. Some of that year is waiting.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ THE HALL (spatial gallery) ============ -->
+  <section class="hall" id="hall" data-theme="dark" data-bg="#040405" aria-labelledby="hall-title">
+    <div class="hall__stage">
+      <div class="view view--full" data-view="hall" aria-hidden="true"></div>
+      <h2 class="hall__title" id="hall-title">Walk through the hall</h2>
+      <ol class="hall__captions" aria-label="Objects in the hall">
+        <li data-at="0.08"><span>Lumen</span> No. 01, cast glass</li>
+        <li data-at="0.27"><span>Resonance</span> No. 02, titanium and steel</li>
+        <li data-at="0.45"><span>Vessel</span> No. 03, poured borosilicate</li>
+        <li data-at="0.62"><span>Eclipse</span> No. 04, obsidian and steel</li>
+        <li data-at="0.86"><span>Aethr</span> The first object, 2019, still unnamed in the catalogue</li>
+      </ol>
+      <div class="hall__progress" aria-hidden="true"><span></span></div>
+    </div>
+  </section>
+
+  <!-- ============ STUDIO / FOOTER ============ -->
+  <footer class="studio" id="studio" data-theme="dark" data-bg="#050506" aria-labelledby="studio-title">
+    <div class="studio__atmos" aria-hidden="true"></div>
+    <div class="studio__invite">
+      <h2 class="studio__title" id="studio-title">See them in person.</h2>
+      <p>Our studio in Katendrecht, Rotterdam, is open for private viewings from Tuesday to Saturday. Each visit is one hour, with one object at a time.</p>
+    </div>
+
+    <form class="studio__form" novalidate data-viewing-form>
+      <div class="field">
+        <label for="f-name">Your name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="f-email">Email</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="f-object">Object you want to see</label>
+        <select id="f-object" name="object">
+          <option value="Any">Any, surprise me</option>
+          <option value="Lumen No. 01">Lumen No. 01</option>
+          <option value="Resonance No. 02">Resonance No. 02</option>
+          <option value="Vessel No. 03">Vessel No. 03</option>
+          <option value="Eclipse No. 04">Eclipse No. 04</option>
+        </select>
+      </div>
+      <div class="field field--submit">
+        <button class="lg lg--polished btn" type="submit" data-magnetic>Request a viewing</button>
+        <p class="studio__status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <div class="studio__mark">
+      <div class="studio__wordmark" data-wordmark="footer"></div>
+      <div class="studio__reflection" data-wordmark="reflection" aria-hidden="true"></div>
+    </div>
+
+    <div class="studio__base">
+      <nav aria-label="Footer">
+        <a href="#collection" data-dir>Collection</a>
+        <a href="#material-studies" data-dir>Material Studies</a>
+        <a href="#philosophy" data-dir>Philosophy</a>
+        <a href="#top" data-dir>Back to the beginning</a>
+      </nav>
+      <address>
+        <a href="mailto:hello@aethr.studio" data-dir>hello@aethr.studio</a>
+        <span>Atjehweg 12, 3072 Rotterdam</span>
+      </address>
+      <p class="studio__credit">AETHR is fictional. Concept, design and code by <a href="https://cristiangabriel.dev/" data-dir>Cristian Gabriel</a>.</p>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ PRODUCT EXPERIENCE ============ -->
+<div class="product" id="product" role="dialog" aria-modal="true" aria-labelledby="product-name" hidden>
+  <div class="product__curtain" aria-hidden="true"></div>
+  <div class="product__viewer">
+    <div class="view view--fill" data-view="product" data-cursor="Drag to turn" aria-hidden="true"></div>
+    <p class="product__hint" aria-hidden="true">Drag to turn. Scroll or pinch over the object to move closer.</p>
+  </div>
+  <div class="product__sheet" tabindex="-1">
+    <button class="product__close lg lg--polished" type="button" data-close aria-label="Close and return to the collection"><span aria-hidden="true"></span>Close</button>
+    <p class="product__no" data-p="no"></p>
+    <h2 class="product__name" id="product-name" data-p="name"></h2>
+    <p class="product__lede" data-p="lede"></p>
+    <div class="product__story" data-p="story"></div>
+    <section class="product__block">
+      <h3>Materials</h3>
+      <ul class="product__materials" data-p="materials"></ul>
+    </section>
+    <section class="product__block">
+      <h3>Scale</h3>
+      <figure class="product__scale" data-p="scale"></figure>
+    </section>
+    <section class="product__block">
+      <h3>Edition</h3>
+      <p data-p="edition"></p>
+    </section>
+    <a class="lg lg--polished btn" href="#studio" data-p="request">Request a viewing</a>
+    <a class="product__next" href="#" data-p="next"></a>
+  </div>
+</div>
+
+<div class="cursor" aria-hidden="true"><span class="cursor__ring"></span><span class="cursor__label"></span></div>
+<noscript><style>.intro{display:none}</style></noscript>
+
+</body>
+</html>

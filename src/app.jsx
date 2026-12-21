@@ -18,7 +18,6 @@
     headlineSize: 1.0,
     showPixelArt: true,
     showPixelCharacter: true,
-    showLeafParticles: true,
     showIdleGarden: true,
     soundEnabled: false,
   };
@@ -197,13 +196,14 @@
         </main>
         {
           // ###### EASTER EGGS ######
-          t.showLeafParticles && <LeafParticles enabled={true} />
+          // Leaf trail is always on, independent of tweaks and reduced-motion.
+          <LeafParticles />
         }
         {
           // Walking pixel character disabled — uncomment to bring it back:
           // t.showPixelCharacter && React.createElement(PixelCharacter,  { enabled: true }),
 
-          // Idle garden — pixel plants grow from the bottom after 10s of stillness.
+          // Idle garden — pixel plants grow from the bottom after 60s of stillness.
           // Paused (retreats) while the terminal or tweaks panel is open.
           t.showIdleGarden && (
             <IdleGarden enabled={true} paused={termOpen || tweaksOpen} />
@@ -244,12 +244,7 @@
           />
           <TweakSection label="Interactivity" />
           <TweakToggle
-            label="Leaf particles on cursor"
-            value={t.showLeafParticles}
-            onChange={(v) => setTweak("showLeafParticles", v)}
-          />
-          <TweakToggle
-            label="Idle garden (grows after 10s)"
+            label="Idle garden (grows after 60s)"
             value={t.showIdleGarden}
             onChange={(v) => setTweak("showIdleGarden", v)}
           />

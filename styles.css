@@ -20,6 +20,12 @@
   --serif: "Fraunces", "Cormorant Garamond", Georgia, serif;
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --pixel: "VT323", "Courier New", monospace;
+
+  /* Shared hover motion, matching the project cards: Apple's fluid curve,
+     a quicker hover-in and a slower, softer release. Hover transitions use
+     !important on purpose so the glide survives reduced-motion (same as
+     the cards); html.theme-switching still beats them at ID specificity. */
+  --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 * {
@@ -217,10 +223,13 @@ img.botanical[src=""] { display: none; }
   display: inline-block;
   padding: 0;
   margin: 4px 0 0;
-  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 750ms var(--ease-fluid) !important;
 }
 /* The leaf-mark still lifts on hover, even though the whole brand is the link. */
-.brand:hover .brand-mark { transform: translateY(-2px) rotate(-3deg); }
+.brand:hover .brand-mark {
+  transition: transform 600ms var(--ease-fluid) !important;
+  transform: translateY(-2px) rotate(-3deg);
+}
 .brand-mark svg {
   display: block;
   overflow: visible;
@@ -276,9 +285,14 @@ img.botanical[src=""] { display: none; }
   font-size: 12px;
   padding: 8px 6px;
   border-radius: 6px;
-  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  transition: background 650ms var(--ease-fluid),
+              color 650ms var(--ease-fluid),
+              transform 750ms var(--ease-fluid) !important;
 }
 .social:hover {
+  transition: background 500ms var(--ease-fluid),
+              color 500ms var(--ease-fluid),
+              transform 600ms var(--ease-fluid) !important;
   background: rgba(45, 80, 22, 0.06);
   color: var(--forest);
   transform: translateX(2px);
@@ -297,8 +311,12 @@ img.botanical[src=""] { display: none; }
   font-weight: 400;
   letter-spacing: 0.01em;
   color: var(--ink-soft);
+  transition: color 650ms var(--ease-fluid) !important;
 }
-.social:hover .social-label { color: var(--forest-deep); }
+.social:hover .social-label {
+  transition: color 500ms var(--ease-fluid) !important;
+  color: var(--forest-deep);
+}
 
 .sidebar-footer {
   font-family: var(--sans);
@@ -317,11 +335,15 @@ img.botanical[src=""] { display: none; }
 /* ###### HIDDEN DARK MODE TOGGLE ######
    Unlabeled icon button in the sidebar footer. Low contrast at rest,
    reveals on hover — discoverable but not advertised. */
+/* Liquid-glass pill: no hard CSS border (that's what rasterised jaggy
+   while rotating). The edge is a 1px gradient ring drawn by ::before
+   with a mask, plus inset specular highlights, so it stays crisp and
+   anti-aliased at any angle. */
 .theme-toggle {
   appearance: none;
-  border: 1px solid rgba(122, 163, 85, 0.4);
-  background: var(--moss-soft);
-  padding: 6px;
+  position: relative;
+  border: 0;
+  padding: 7px;
   border-radius: 999px;
   color: var(--forest);
   opacity: 1;
@@ -329,18 +351,58 @@ img.botanical[src=""] { display: none; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px -2px rgba(45, 80, 22, 0.22);
-  transition: color 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, rgba(214, 238, 205, 0.7), rgba(181, 223, 170, 0.45));
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 2px rgba(45, 80, 22, 0.12),
+    0 1px 2px rgba(45, 80, 22, 0.12),
+    0 6px 16px -6px rgba(45, 80, 22, 0.35);
+  transition: color 650ms var(--ease-fluid),
+              background 650ms var(--ease-fluid),
+              transform 750ms var(--ease-fluid),
+              box-shadow 900ms var(--ease-fluid) !important;
   animation: theme-toggle-jiggle 5s ease-in-out infinite;
   transform-origin: center center;
-  will-change: transform;
+  backface-visibility: hidden;
 }
+.theme-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(160deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.25) 40%,
+    rgba(122, 163, 85, 0.35) 75%,
+    rgba(255, 255, 255, 0.6) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: -1;
+}
+.theme-toggle svg { position: relative; }
 .theme-toggle:hover {
+  transition: color 500ms var(--ease-fluid),
+              background 500ms var(--ease-fluid),
+              transform 600ms var(--ease-fluid),
+              box-shadow 750ms var(--ease-fluid) !important;
   color: var(--forest-deep);
-  background: var(--moss);
-  border-color: var(--forest);
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, rgba(198, 232, 184, 0.8), rgba(150, 200, 120, 0.55));
   transform: rotate(-12deg) scale(1.06);
-  box-shadow: 0 4px 12px -2px rgba(45, 80, 22, 0.32);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 2px rgba(45, 80, 22, 0.15),
+    0 1px 2px rgba(45, 80, 22, 0.14),
+    0 10px 22px -8px rgba(45, 80, 22, 0.42);
 }
 @keyframes theme-toggle-jiggle {
   0%, 86%, 100% { transform: rotate(0deg); }
@@ -353,6 +415,27 @@ img.botanical[src=""] { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle { animation: none; }
+}
+/* Theme swap: applyTheme() sets .theme-switching for a single frame so
+   every element flips colour at once. :is(..., #_) lifts the specificity
+   to ID level so it also beats the !important card/arrow transitions. */
+html.theme-switching:is(*, #_),
+html.theme-switching :is(*, #_),
+html.theme-switching :is(*, #_)::before,
+html.theme-switching :is(*, #_)::after {
+  transition: none !important;
+}
+
+/* Mobile twin of the toggle: lives in the page footer (the sidebar is
+   hidden), so it sits at the bottom of the page and scrolls with it.
+   Only shown under the mobile breakpoint. */
+.theme-toggle-mobile { display: none; }
+@media (max-width: 720px) {
+  .theme-toggle-mobile {
+    display: inline-flex;
+    padding: 10px;
+  }
+  .theme-toggle-mobile svg { width: 15px; height: 15px; }
 }
 
 /* ---------- Top-right nav ---------- */
@@ -383,9 +466,14 @@ img.botanical[src=""] { display: none; }
   padding: 9px 22px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: color 650ms var(--ease-fluid),
+              background 650ms var(--ease-fluid) !important;
 }
-.nav-btn:hover { color: var(--forest); }
+.nav-btn:hover {
+  transition: color 500ms var(--ease-fluid),
+              background 500ms var(--ease-fluid) !important;
+  color: var(--forest);
+}
 .nav-btn.active {
   background: var(--forest);
   color: var(--parchment);
@@ -525,18 +613,29 @@ img.botanical[src=""] { display: none; }
   border-radius: 999px;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1), background 200ms;
+  transform: translateZ(0);
+  transition: transform 750ms var(--ease-fluid),
+              background 650ms var(--ease-fluid),
+              border-color 650ms var(--ease-fluid),
+              color 650ms var(--ease-fluid) !important;
 }
 .btn:hover {
-  transform: translateY(-1px);
+  transition: transform 600ms var(--ease-fluid),
+              background 500ms var(--ease-fluid),
+              border-color 500ms var(--ease-fluid),
+              color 500ms var(--ease-fluid) !important;
+  transform: translate3d(0, -1px, 0);
   background: var(--forest-deep);
   border-color: var(--forest-deep);
 }
 .btn .arrow {
   display: inline-block;
-  transition: transform 200ms;
+  transition: transform 750ms var(--ease-fluid) !important;
 }
-.btn:hover .arrow { transform: translateX(3px); }
+.btn:hover .arrow {
+  transition: transform 600ms var(--ease-fluid) 40ms !important;
+  transform: translateX(3px);
+}
 
 .btn.ghost {
   --bg: transparent;
@@ -570,6 +669,7 @@ img.botanical[src=""] { display: none; }
   text-transform: none;
   color: var(--forest);
   margin-top: 6px;
+  transition: color 650ms var(--ease-fluid) !important;
 }
 .hero-meta .meta-link {
   cursor: pointer;
@@ -581,14 +681,18 @@ img.botanical[src=""] { display: none; }
   margin-left: 4px;
   opacity: 0;
   transform: translateX(-3px);
-  transition: opacity 200ms, transform 200ms;
+  transition: opacity 650ms var(--ease-fluid),
+              transform 750ms var(--ease-fluid) !important;
 }
 .hero-meta .meta-link:hover strong,
 .hero-meta .meta-link:focus-visible strong {
+  transition: color 500ms var(--ease-fluid) !important;
   color: var(--forest-deep);
 }
 .hero-meta .meta-link:hover strong::after,
 .hero-meta .meta-link:focus-visible strong::after {
+  transition: opacity 500ms var(--ease-fluid) 40ms,
+              transform 600ms var(--ease-fluid) 40ms !important;
   opacity: 1;
   transform: translateX(0);
 }
@@ -636,9 +740,20 @@ img.botanical[src=""] { display: none; }
   object-fit: cover;
   object-position: center top;
 }
+/* Mobile: the heading keeps the full width, and the photo floats right at the
+   top of the bio so the paragraph wraps around it. shape-outside makes the
+   lines follow the circle instead of a square box. */
 @media (max-width: 720px) {
-  .about-hero { grid-template-columns: 1fr; justify-items: start; }
-  .about-portrait { width: 140px; height: 140px; }
+  .about-hero { display: block; }
+  .about-portrait {
+    float: right;
+    width: 128px;
+    height: 128px;
+    margin: 30px 0 10px 18px;
+    shape-outside: circle(50%) border-box;
+    shape-margin: 12px;
+  }
+  .about-wrap .section-label { clear: both; }
 }
 .about-wrap h1 {
   font-family: var(--serif);
@@ -709,13 +824,24 @@ img.botanical[src=""] { display: none; }
   background: rgba(255, 255, 255, 0.5);
   border: 1px solid var(--rule-soft);
   border-radius: 10px;
-  transition: all 200ms;
   cursor: default;
+  transform: translateZ(0);
+  transition: transform 750ms var(--ease-fluid),
+              border-color 650ms var(--ease-fluid),
+              background 650ms var(--ease-fluid),
+              box-shadow 900ms var(--ease-fluid) !important;
 }
+/* Same hover as the project cards (forest border + shadow bloom), with the
+   shadow scaled down to the tile's size. */
 .tech-cell:hover {
+  transition: transform 600ms var(--ease-fluid),
+              border-color 500ms var(--ease-fluid),
+              background 500ms var(--ease-fluid),
+              box-shadow 750ms var(--ease-fluid) !important;
   background: rgba(255, 255, 255, 0.9);
-  border-color: var(--rule);
-  transform: translateY(-1px);
+  border-color: var(--forest);
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 14px 24px -14px rgba(45, 80, 22, 0.38);
 }
 .tech-cell .label {
   font-family: var(--sans);
@@ -751,9 +877,10 @@ img.botanical[src=""] { display: none; }
 a.timeline-year {
   text-decoration: none;
   cursor: pointer;
-  transition: color 200ms;
+  transition: color 650ms var(--ease-fluid) !important;
 }
 a.timeline-year:hover {
+  transition: color 500ms var(--ease-fluid) !important;
   color: var(--forest-deep);
 }
 .timeline-body strong {
@@ -811,16 +938,29 @@ a.timeline-year:hover {
   text-decoration: none;
   color: inherit;
   overflow: hidden;
-  /* Brisk soft-ease — translateZ(0) pre-promotes the compositor
-     layer so the first hover doesn't pay the layer-creation tax. */
+  /* Apple's fluid curve (iOS sheet / spring-like): starts moving
+     immediately but without a jolt, then glides into place on a long,
+     soft tail. This is the release (hover-out) timing, slower still so
+     the card sinks back gently. !important on purpose: it keeps the
+     glide even when the OS/browser asks for reduced motion (the global
+     reduced-motion rule would otherwise snap it in 0.01ms).
+     translateZ(0) pre-promotes the compositor layer so the first hover
+     doesn't pay the layer-creation tax. */
   transform: translateZ(0);
-  transition: transform 240ms cubic-bezier(0.37, 0, 0.27, 1),
-              border-color 240ms cubic-bezier(0.37, 0, 0.27, 1),
-              background 240ms cubic-bezier(0.37, 0, 0.27, 1),
-              box-shadow 240ms cubic-bezier(0.37, 0, 0.27, 1);
+  transition: transform 750ms cubic-bezier(0.32, 0.72, 0, 1),
+              border-color 650ms cubic-bezier(0.32, 0.72, 0, 1),
+              background 650ms cubic-bezier(0.32, 0.72, 0, 1),
+              box-shadow 900ms cubic-bezier(0.32, 0.72, 0, 1) !important;
   will-change: transform, box-shadow;
 }
 .project-card:hover {
+  /* Hover-in timing: a soft, unhurried rise; colour eases in alongside,
+     and the shadow blooms a beat behind the lift for a layered,
+     physical feel. */
+  transition: transform 600ms cubic-bezier(0.32, 0.72, 0, 1),
+              border-color 500ms cubic-bezier(0.32, 0.72, 0, 1),
+              background 500ms cubic-bezier(0.32, 0.72, 0, 1),
+              box-shadow 750ms cubic-bezier(0.32, 0.72, 0, 1) !important;
   border-color: var(--forest);
   background: rgba(255, 255, 255, 0.92);
   /* 3px lift — small enough that the card doesn't slide out from
@@ -912,7 +1052,35 @@ a.timeline-year:hover {
   font-weight: 600;
 }
 .project-card:hover .project-cta .arrow { transform: translateX(5px); }
-.project-cta .arrow { transition: transform 240ms cubic-bezier(0.37, 0, 0.27, 1); }
+.project-cta .arrow { transition: transform 750ms cubic-bezier(0.32, 0.72, 0, 1) !important; }
+.project-ctas {
+  display: flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  column-gap: 18px;
+}
+.project-ctas .project-cta { cursor: pointer; }
+.project-card:hover .project-ctas .project-cta .arrow { transform: none; }
+.project-card:hover .project-ctas .project-cta:hover .arrow,
+.project-ctas .project-cta:focus-visible .arrow { transform: translateX(5px); }
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 2px;
+}
+.project-link {
+  display: inline-flex;
+  color: var(--ink-mute);
+  cursor: pointer;
+  transition: color 650ms var(--ease-fluid) !important;
+}
+.project-link:hover,
+.project-link:focus-visible {
+  transition: color 500ms var(--ease-fluid) !important;
+  color: var(--forest);
+}
+.project-card:hover .project-cta .arrow { transition: transform 600ms cubic-bezier(0.32, 0.72, 0, 1) 40ms !important; }
 
 /* corner pixel sprouts */
 .corner-sprout {
@@ -961,6 +1129,10 @@ a.timeline-year:hover {
   96%  { transform: translate(-0.5px, 0)  rotate(-0.8deg); }
   98%  { transform: translate(0, 0)       rotate(0); }
 }
+/* No physical keyboard on phones/tablets, so the "type ssh" hint is moot. */
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
+  .ssh-hint { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .ssh-word { animation: none; }
 }
@@ -975,11 +1147,17 @@ a.timeline-year:hover {
 }
 .leaf {
   position: absolute;
-  width: 14px;
-  height: 14px;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
   transform-origin: center;
   will-change: transform, opacity;
+  opacity: 0; /* idle pool slot; the leaf's WAAPI animation drives it */
+  transition: none !important;
+  animation: none !important;
 }
+.leaf svg { display: block; }
 
 /* ---------- Pixel character ---------- */
 .pixel-character {
@@ -1057,11 +1235,11 @@ a.timeline-year:hover {
   80%  { transform: scaleX(1.05) scaleY(1.02) rotate(0deg); }  /* leaves unfurl, slight overshoot */
   100% { transform: scaleX(1) scaleY(1) rotate(0deg); opacity: 1; }
 }
+/* The wilt starts from each plant's live state at the moment of retreat
+   (--wilt-from / --wilt-from-op are snapshotted by JS), so a half-grown plant
+   shrinks from where it is instead of snapping to full height first. */
 @keyframes idleWilt {
-  0%   { transform: scaleX(1) scaleY(1) rotate(0deg); opacity: 1; }
-  /* turgor loss: a quick little slump, leaves splay slightly, a touch of lean */
-  22%  { transform: scaleX(1.04) scaleY(0.9) rotate(calc(var(--wilt-lean, 4deg) * 0.35)); opacity: 1; }
-  65%  { opacity: 0.92; }
+  0%   { transform: var(--wilt-from, none); opacity: var(--wilt-from-op, 1); }
   /* fold down into the soil, leaning aside, fading as it goes */
   100% { transform: scaleX(0.4) scaleY(0.02) rotate(var(--wilt-lean, 4deg)); opacity: 0; }
 }
@@ -1132,12 +1310,15 @@ a.timeline-year:hover {
   font-weight: 700;
   line-height: 1;
   color: rgba(0, 0, 0, 0.55);
-  transition: filter 120ms ease;
+  transition: filter 650ms var(--ease-fluid) !important;
 }
 .terminal-bar .dot.r { background: #FF5F57; }
 .terminal-bar .dot.y { background: #FEBC2E; }
 .terminal-bar .dot.g { background: #28C840; }
-.terminal-bar .dot:hover { filter: brightness(1.05); }
+.terminal-bar .dot:hover {
+  transition: filter 500ms var(--ease-fluid) !important;
+  filter: brightness(1.05);
+}
 /* Mac-style hover glyphs — only show when hovering the dots cluster */
 .terminal-bar .dots:hover .dot::before {
   display: block;
@@ -1268,8 +1449,12 @@ a.timeline-year:hover {
   box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.4);
   cursor: pointer;
   animation: fadeIn 180ms ease-out;
+  transition: background 650ms var(--ease-fluid),
+              border-color 650ms var(--ease-fluid) !important;
 }
 .terminal-minimized-pill:hover {
+  transition: background 500ms var(--ease-fluid),
+              border-color 500ms var(--ease-fluid) !important;
   background: #1A2A0F;
   border-color: #7AA355;
 }
@@ -1355,8 +1540,12 @@ a.timeline-year:hover {
   padding: 6px 18px;
   border-radius: 4px;
   cursor: pointer;
+  transition: background 650ms var(--ease-fluid) !important;
 }
-.mg-btn:hover { background: #3A6A1D; }
+.mg-btn:hover {
+  transition: background 500ms var(--ease-fluid) !important;
+  background: #3A6A1D;
+}
 
 /* ---------- Scrollbars — app (light) ---------- */
 /* Webkit */
@@ -1385,7 +1574,7 @@ a.timeline-year:hover {
 /* ---------- Responsive ---------- */
 @media (max-width: 720px) {
   .page { padding-left: 0; }
-  .page-inner { padding: 24px 18px 80px; margin-left: 0; }
+  .page-inner { padding: 60px 18px 80px; margin-left: 0; }
   .sidebar { display: none; }
   .topnav { top: 16px; right: 16px; }
   .nav-btn { padding: 8px 14px; font-size: 14px; }

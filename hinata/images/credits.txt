@@ -1,0 +1,30 @@
+Photo credits
+=============
+All photos are CC0 / public domain, from Wikimedia Commons (many originally from Unsplash/Pexels).
+No attribution is legally required; listed here for transparency.
+
+hero.jpg <- I Miss This One (Unsplash).jpg | CC0 | Nolan Issac nolanissac | https://commons.wikimedia.org/wiki/File:I_Miss_This_One_(Unsplash).jpg
+story.jpg <- Nathan Dumlao 2017-05-27 (Unsplash).jpg | CC0 | Nathan Dumlao nate_dumlao | https://commons.wikimedia.org/wiki/File:Nathan_Dumlao_2017-05-27_(Unsplash).jpg
+menu-espresso.jpg <- Machine pouring coffee (Unsplash).jpg | CC0 | Gold Coast Media Lab Helensvale Library goldcoastmedialab | https://commons.wikimedia.org/wiki/File:Machine_pouring_coffee_(Unsplash).jpg
+menu-filter.jpg <- Drip brewing (Unsplash).jpg | CC0 | Thomas Martinsen faceline | https://commons.wikimedia.org/wiki/File:Drip_brewing_(Unsplash).jpg
+menu-cold.jpg <- Iced Coffee (Unsplash).jpg | CC0 | Matt Hoffman __matthoffman__ | https://commons.wikimedia.org/wiki/File:Iced_Coffee_(Unsplash).jpg
+menu-food.jpg <- Matcha rollcake - Ikigai Coffee 2023-07-30.jpg | CC0 | Andy Li | https://commons.wikimedia.org/wiki/File:Matcha_rollcake_-_Ikigai_Coffee_2023-07-30.jpg
+space-1.jpg <- Cup saucer and coffee art (Unsplash).jpg | CC0 | freddie marriage fredmarriage | https://commons.wikimedia.org/wiki/File:Cup_saucer_and_coffee_art_(Unsplash).jpg
+space-2.jpg <- View on the square Artisplein with bird cage; free photo Amsterdam, Fons Heijnsbroek 10-2021.jpg | CC0 | Fons Heijnsbroek | https://commons.wikimedia.org/wiki/File:View_on_the_square_Artisplein_with_bird_cage;_free_photo_Amsterdam,_Fons_Heijnsbroek_10-2021.jpg
+space-3.jpg <- Light bulbs in a coffee shop (Unsplash).jpg | CC0 | Tomas Jasovsky tomasjasovsky | https://commons.wikimedia.org/wiki/File:Light_bulbs_in_a_coffee_shop_(Unsplash).jpg
+space-4.jpg <- Communal Coworking interior (Unsplash).jpg | CC0 | Dan Gold danielcgold | https://commons.wikimedia.org/wiki/File:Communal_Coworking_interior_(Unsplash).jpg
+space-5.jpg <- Interior of Garden Café Brighton 2023-12-30.jpg | CC0 | Andy Li | https://commons.wikimedia.org/wiki/File:Interior_of_Garden_Caf%C3%A9_Brighton_2023-12-30.jpg
+space-6.jpg <- ViCollective main location in Zurich with roastery, espresso bar and offices.jpg | CC0 | ViCollective | https://commons.wikimedia.org/wiki/File:ViCollective_main_location_in_Zurich_with_roastery,_espresso_bar_and_offices.jpg
+gallery-1.jpg <- Latte art and blueberries (Unsplash).jpg | CC0 | Toa Heftiba heftiba | https://commons.wikimedia.org/wiki/File:Latte_art_and_blueberries_(Unsplash).jpg
+gallery-2.jpg <- Latte art on cappuccino (Unsplash).jpg | CC0 | Drew Coffman drewcoffman | https://commons.wikimedia.org/wiki/File:Latte_art_on_cappuccino_(Unsplash).jpg
+gallery-3.jpg <- Coffee art and iphone (Unsplash).jpg | CC0 | Nathan Dumlao nate_dumlao | https://commons.wikimedia.org/wiki/File:Coffee_art_and_iphone_(Unsplash).jpg
+gallery-4.jpg <- Rochester, United States (Unsplash d44Vd16m0LM).jpg | CC0 | Lesly B. Juarez jblesly | https://commons.wikimedia.org/wiki/File:Rochester,_United_States_(Unsplash_d44Vd16m0LM).jpg
+gallery-5.jpg <- Ideadad 2016 (Unsplash).jpg | CC0 | ideadad ideadad | https://commons.wikimedia.org/wiki/File:Ideadad_2016_(Unsplash).jpg
+gallery-6.jpg <- Robert Nelson 2017 (Unsplash).jpg | CC0 | Robert Nelson iambobnelson | https://commons.wikimedia.org/wiki/File:Robert_Nelson_2017_(Unsplash).jpg
+gallery-7.jpg <- Matcha Latte - 17 GRAMS 2024-02-05.jpg | CC0 | Andy Li | https://commons.wikimedia.org/wiki/File:Matcha_Latte_-_17_GRAMS_2024-02-05.jpg
+gallery-8.jpg <- Img 20170122 172055 297 Jpg (209119193).jpeg | CC0 | 
+Chaitanya Krishna | https://commons.wikimedia.org/wiki/File:Img_20170122_172055_297_Jpg_(209119193).jpeg
+gallery-9.jpg <- Latte - Garden Café Brighton 2023-12-30.jpg | CC0 | Andy Li | https://commons.wikimedia.org/wiki/File:Latte_-_Garden_Caf%C3%A9_Brighton_2023-12-30.jpg
+gallery-10.jpg <- Latte - Coffee at 33 2024-02-23.jpg | CC0 | Andy Li | https://commons.wikimedia.org/wiki/File:Latte_-_Coffee_at_33_2024-02-23.jpg
+gallery-11.jpg <- Café latte - First Liberty 2025-03-22.jpg | CC0 | Andy Li | https://commons.wikimedia.org/wiki/File:Caf%C3%A9_latte_-_First_Liberty_2025-03-22.jpg
+gallery-12.jpg <- Two (Unsplash).jpg | CC0 | Matt Hoffman __matthoffman__ | https://commons.wikimedia.org/wiki/File:Two_(Unsplash).jpg

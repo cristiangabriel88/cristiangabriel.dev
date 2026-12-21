@@ -297,6 +297,28 @@
       " ###### ",
       "   ##   ",
     ],
+    // Starburst spark
+    "Claude Code": [
+      "   ..   ",
+      " . ## . ",
+      "  ####  ",
+      ".######.",
+      ".######.",
+      "  ####  ",
+      " . ## . ",
+      "   ..   ",
+    ],
+    // Four vertical bars over two horizontal ones
+    "Ableton Live": [
+      "# # # # ",
+      "# # # # ",
+      "# # # # ",
+      "# # # # ",
+      "        ",
+      "########",
+      "        ",
+      "########",
+    ],
   };
   function PixelIcon({ name, scale = 3 }) {
     const rows = TECH_ICONS[name];

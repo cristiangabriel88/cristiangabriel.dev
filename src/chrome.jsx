@@ -19,12 +19,59 @@
     }
   }
   function applyTheme(theme) {
-    if (theme === "dark")
-      document.documentElement.setAttribute("data-theme", "dark");
-    else document.documentElement.removeAttribute("data-theme");
+    // Instant, seamless swap: suspend every CSS transition for the one frame
+    // the theme flips, so all colours change together instead of each element
+    // fading at its own speed. (See .theme-switching in styles.css.)
+    const html = document.documentElement;
+    html.classList.add("theme-switching");
+    if (theme === "dark") html.setAttribute("data-theme", "dark");
+    else html.removeAttribute("data-theme");
+    // Force a style flush while transitions are off, then re-enable them.
+    void window.getComputedStyle(html).color;
+    void document.body.offsetHeight;
+    // The accent observer in app.jsx rewrites --forest/--moss in a microtask
+    // right after this; flush again so that lands with transitions still off.
+    requestAnimationFrame(() => {
+      void window.getComputedStyle(html).color;
+      void document.body.offsetHeight;
+      html.classList.remove("theme-switching");
+    });
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch (e) {}
+  }
+
+  // Shared theme store, so the sidebar toggle (desktop) and the footer
+  // toggle (mobile) always show and set the same theme.
+  let currentTheme = readStoredTheme();
+  const themeListeners = new Set();
+  function setSharedTheme(theme) {
+    currentTheme = theme;
+    applyTheme(theme);
+    themeListeners.forEach((fn) => fn(theme));
+  }
+  function useTheme() {
+    const [theme, setTheme] = useState(currentTheme);
+    useEffect(() => {
+      themeListeners.add(setTheme);
+      return () => themeListeners.delete(setTheme);
+    }, []);
+    const toggle = () =>
+      setSharedTheme(currentTheme === "dark" ? "light" : "dark");
+    return [theme, toggle];
+  }
+  function ThemeToggle({ className }) {
+    const [theme, toggleTheme] = useTheme();
+    return (
+      <button
+        className={className}
+        onClick={toggleTheme}
+        title={theme === "dark" ? "Light mode" : "Dark mode"}
+        aria-label="Toggle theme"
+      >
+        <ThemeIcon theme={theme} />
+      </button>
+    );
   }
 
   // ###### SVG ICON SET ######
@@ -56,10 +103,11 @@
           <circle cx={4} cy={4} r={2} />
         </svg>
       );
-    if (name === "stack")
+    if (name === "spotify")
       return (
         <svg {...common}>
-          <path d="M3 12h14M3 16h14M3 8l13 2M5 4l11 4M17 18v3H3v-3" />
+          <circle cx={12} cy={12} r={10} />
+          <path d="M7 9.6c3.3-1 7.2-.7 10 1M7.6 12.9c2.7-.8 5.8-.5 8.2.9M8.2 16c2.1-.6 4.4-.4 6.2.6" />
         </svg>
       );
     if (name === "pin")
@@ -81,12 +129,9 @@
 
   // ###### SIDEBAR ######
   function Sidebar({ onNav }) {
-    const [theme, setTheme] = useState(readStoredTheme);
     useEffect(() => {
-      applyTheme(theme);
-    }, [theme]);
-    const toggleTheme = () =>
-      setTheme((t) => (t === "dark" ? "light" : "dark"));
+      applyTheme(currentTheme);
+    }, []);
     return (
       <aside className="sidebar">
         <a
@@ -124,7 +169,7 @@
             <span>Cristian</span>
             <span>Gabriel</span>
           </div>
-          <div className="brand-role">Software Developer</div>
+          <div className="brand-role">Creative Technologist &amp; Design Engineer</div>
         </a>
         <nav className="sidebar-socials" aria-label="Social and contact links">
           <a
@@ -151,14 +196,14 @@
           </a>
           <a
             className="social"
-            href="https://stackoverflow.com/users/18754276/cristiangabriel"
+            href="https://open.spotify.com/artist/7x6SEJAzo7JtDTM9dBUyic"
             target="_blank"
             rel="noopener"
           >
             <span className="social-ico">
-              <Ico name="stack" />
+              <Ico name="spotify" />
             </span>
-            <span className="social-label">Stack Overflow</span>
+            <span className="social-label">Spotify</span>
           </a>
           <a
             className="social"
@@ -193,13 +238,14 @@
               {new Date().getFullYear()}
             </span>
           </span>
-          <button
-            className="theme-toggle"
-            onClick={toggleTheme}
-            title={theme === "dark" ? "Light mode" : "Dark mode"}
-            aria-label="Toggle theme"
-          >
-            {theme === "dark" ? (
+          <ThemeToggle className="theme-toggle" />
+        </div>
+      </aside>
+    );
+  }
+
+  function ThemeIcon({ theme }) {
+    return theme === "dark" ? (
               <svg
                 viewBox="0 0 16 16"
                 width={13}
@@ -233,11 +279,7 @@
               >
                 <path d="M 8 1 A 7 7 0 1 0 15 8 A 5 5 0 0 1 8 1 Z" />
               </svg>
-            )}
-          </button>
-        </div>
-      </aside>
-    );
+            );
   }
 
   // ###### TOP NAV ######
@@ -307,6 +349,9 @@
         >
           Type <span className="ssh-word">ssh</span> to open a shell
         </span>
+        {/* Mobile-only twin of the sidebar toggle (the sidebar is hidden
+            under 720px). Sits at the bottom of the page, not fixed. */}
+        <ThemeToggle className="theme-toggle theme-toggle-mobile" />
       </div>
     );
   }

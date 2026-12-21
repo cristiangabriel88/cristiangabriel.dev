@@ -1,0 +1,24 @@
+{
+  "name": "aethr",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "AETHR, Objects for the Senses. Concept site for a fictional experimental design house. Builds to ../aethr",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --outDir ../aethr"
+  },
+  "dependencies": {
+    "@fontsource-variable/imbue": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

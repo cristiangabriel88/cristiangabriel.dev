@@ -2,3 +2,9 @@
 [build]
   command = "npm run build"
   publish = "."
+
+# mame/ was renamed to hinata/; keep old links working.
+[[redirects]]
+  from = "/mame/*"
+  to = "/hinata/:splat"
+  status = 301

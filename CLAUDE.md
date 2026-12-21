@@ -28,6 +28,12 @@ skip the build, your edits won't show up live.
 - Line endings are pinned to LF via `.gitattributes`; the build also forces LF output,
   so rebuilds are byte-stable and don't churn cache-busting hashes.
 
+## AETHR concept project (`aethr/`)
+
+`aethr/` is **generated** from `aethr-src/` (Vite + TypeScript + Three.js). Never hand-edit
+`aethr/`; edit `aethr-src/` and run `cd aethr-src && npm run build`, then commit `aethr/`.
+Netlify's root build does not rebuild it. See `aethr-src/README.md`.
+
 ## Deploy
 
 Static site, deployed by **drag-and-drop of this folder onto Netlify**. Netlify detects

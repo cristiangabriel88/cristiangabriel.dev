@@ -4,7 +4,7 @@
   // Easter eggs:
   //  1. Leaf particles drift from cursor
   //  2. Tiny pixel character walks along bottom of viewport
-  //  2½. Idle garden — pixel plants grow from the bottom after 10s of stillness
+  //  2½. Idle garden — pixel plants grow from the bottom after 60s of stillness
   //  3. Terminal overlay (type "cg" to open)
   //  4. Mini-game (catch falling leaves) — launched from terminal
   // ─────────────────────────────────────────────────────────────
@@ -18,122 +18,129 @@
   } = React;
 
   // ─────────── 1. Leaf particles ───────────
-  function LeafParticles({
-    enabled = true
-  }) {
-    const layerRef = useRef(null);
-    const particlesRef = useRef([]);
-    const rafRef = useRef(null);
-    useEffect(() => {
-      if (!enabled) return;
-      const layer = layerRef.current;
-      if (!layer) return;
-      // Same spawn rate and physics as before — only the per-leaf cost changed:
-      //  • The leaf SVG is built ONCE and cloned per spawn (cloneNode), instead
-      //    of re-parsing an innerHTML string for every leaf. That string parse +
-      //    style recalc was the intermittent hitch.
-      //  • The leaf element is created in the rAF loop, not in the mousemove
-      //    handler, so pointer events never do DOM work and never stall. The
-      //    mousemove handler only records the latest position; spawning stays
-      //    gated to the original 180ms cadence and only fires while moving.
-      const tmpl = document.createElement("div");
-      tmpl.innerHTML = '<svg viewBox="0 0 16 16" width="100%" height="100%">' + '<path d="M8 1 C 13 4, 14 10, 8 15 C 2 10, 3 4, 8 1 Z" opacity="0.85"/>' + '<path d="M8 1 L 8 15" stroke-width="0.8"/>' + "</svg>";
-      const leafSvg = tmpl.firstChild;
-      let pos = {
-        x: -100,
-        y: -100
-      };
-      let moved = false; // only emit on frames where the cursor actually moved
-      function onMove(e) {
-        pos.x = e.clientX;
-        pos.y = e.clientY;
-        moved = true;
+  // Always on: not gated by the tweaks toggle or prefers-reduced-motion.
+  //
+  // Each leaf runs on the compositor thread via the Web Animations API, so
+  // there is no per-frame JavaScript at all. Main-thread work (React renders,
+  // the idle garden, GC) cannot make it stutter. The physics path is
+  // precomputed once per leaf into keyframes that only touch transform and
+  // opacity. WAAPI animations are also unaffected by the site's reduced-motion
+  // CSS (which only shortens CSS animations/transitions).
+  //
+  // Leaves come from a fixed pool of pre-built elements (colors baked in at
+  // creation), so spawning a leaf does no DOM creation, no layout and no
+  // paint: it just starts an animation on an idle element.
+  const LEAF_BOX = 18; // px; each leaf is scaled down from this box
+  const LEAF_POOL = 24; // > max concurrent leaves (~2.7s life / 180ms spawn)
+  const LEAF_SPAWN_MS = 180;
+  const LEAF_SAMPLE_MS = 50; // keyframe spacing along the precomputed path
+
+  function leafKeyframes(x, y) {
+    const scale = (8 + Math.random() * 10) / LEAF_BOX;
+    const maxLife = 1500 + Math.random() * 1200;
+    let vx = (Math.random() - 0.5) * 1.6;
+    let vy = 0.3 + Math.random() * 1.2;
+    let rot = Math.random() * 360;
+    const vr = (Math.random() - 0.5) * 8;
+    let sway = Math.random() * Math.PI * 2;
+    const swayFreq = 0.002 + Math.random() * 0.003;
+    const bx = x - LEAF_BOX / 2;
+    const by = y - LEAF_BOX / 2;
+    let dx = 0;
+    let dy = 0;
+    const frame = () => `translate3d(${(bx + dx).toFixed(2)}px,${(by + dy).toFixed(2)}px,0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+    const kfs = [{
+      offset: 0,
+      transform: frame(),
+      opacity: 1
+    }];
+    // Integrate the original 60fps physics in fixed steps, emitting a keyframe
+    // every LEAF_SAMPLE_MS. The browser interpolates between them.
+    const step = 1000 / 60;
+    let t = 0;
+    let nextSample = LEAF_SAMPLE_MS;
+    while (t < maxLife) {
+      t += step;
+      sway += swayFreq * step;
+      dx += vx + Math.sin(sway) * 0.4;
+      dy += vy;
+      vy += 0.0003 * step;
+      rot += vr * 0.02;
+      if (t >= nextSample || t >= maxLife) {
+        const o = Math.min(1, t / maxLife);
+        kfs.push({
+          offset: o,
+          transform: frame(),
+          opacity: 1 - o
+        });
+        nextSample += LEAF_SAMPLE_MS;
       }
-      function spawn(x, y) {
+    }
+    kfs[kfs.length - 1].offset = 1;
+    return {
+      kfs,
+      duration: maxLife
+    };
+  }
+  function LeafParticles() {
+    const layerRef = useRef(null);
+    useEffect(() => {
+      const layer = layerRef.current;
+      if (!layer || typeof layer.animate !== "function") return;
+      const tmpl = document.createElement("div");
+      tmpl.innerHTML = `<svg viewBox="0 0 16 16" width="${LEAF_BOX}" height="${LEAF_BOX}">` + '<path d="M8 1 C 13 4, 14 10, 8 15 C 2 10, 3 4, 8 1 Z" opacity="0.85"/>' + '<path d="M8 1 L 8 15" stroke-width="0.8"/>' + "</svg>";
+      const leafSvg = tmpl.firstChild;
+      const pool = [];
+      for (let i = 0; i < LEAF_POOL; i++) {
         const el = document.createElement("div");
         el.className = "leaf";
         const hue = 80 + Math.random() * 30;
         const sat = 30 + Math.random() * 25;
         const lite = 35 + Math.random() * 15;
-        const size = 8 + Math.random() * 10;
-        const left = x - size / 2;
-        const top = y - size / 2;
-        el.style.cssText = `width:${size}px;height:${size}px;left:${left}px;top:${top}px`;
         const svg = leafSvg.cloneNode(true);
         svg.children[0].setAttribute("fill", `hsl(${hue},${sat}%,${lite}%)`);
         svg.children[1].setAttribute("stroke", `hsl(${hue},${sat}%,${lite - 12}%)`);
         el.appendChild(svg);
         layer.appendChild(el);
-        particlesRef.current.push({
+        pool.push({
           el,
-          x,
-          y,
-          // Transform baseline = un-shifted spawn coords. The CSS left/top is
-          // offset by -size/2 to center the leaf on the cursor; using that as
-          // the translate baseline made every leaf jump by (size/2, size/2)
-          // on its first frame.
-          ox: x,
-          oy: y,
-          vx: (Math.random() - 0.5) * 1.6,
-          vy: 0.3 + Math.random() * 1.2,
-          rot: Math.random() * 360,
-          vr: (Math.random() - 0.5) * 8,
-          life: 0,
-          maxLife: 1500 + Math.random() * 1200,
-          sway: Math.random() * Math.PI * 2,
-          swayFreq: 0.002 + Math.random() * 0.003
+          anim: null
         });
       }
-      let last = performance.now();
-      let lastEmit = 0;
-      function tick(now) {
-        // Halved spawn rate (was 90ms) — 50% fewer leaves on the cursor trail.
-        if (moved && now - lastEmit > 180) {
-          lastEmit = now;
-          moved = false;
-          spawn(pos.x, pos.y);
-        }
-        // Clamp dt: after a long frame gap (tab blur, GC pause, scroll jank)
-        // the next dt can be hundreds of ms, which makes particles teleport.
-        // 50ms is a 20fps floor — the motion slows briefly instead of jumping.
-        let dt = now - last;
-        last = now;
-        if (dt > 50) dt = 50;
-        // Normalize per-frame velocities to a 60fps baseline so motion is
-        // smooth at any framerate (the dt scaling makes 30fps look the same as
-        // 120fps, just rendered at half the cadence).
-        const tScale = dt / 16.67;
-        const ps = particlesRef.current;
-        for (let i = ps.length - 1; i >= 0; i--) {
-          const p = ps[i];
-          p.life += dt;
-          p.sway += p.swayFreq * dt;
-          p.x += (p.vx + Math.sin(p.sway) * 0.4) * tScale;
-          p.y += p.vy * tScale;
-          p.vy += 0.0003 * dt; // gentle gravity (already time-scaled)
-          p.rot += p.vr * 0.02 * tScale;
-          const alpha = Math.max(0, 1 - p.life / p.maxLife);
-          p.el.style.transform = `translate3d(${p.x - p.ox}px, ${p.y - p.oy}px, 0) rotate(${p.rot}deg)`;
-          p.el.style.opacity = alpha;
-          if (p.life > p.maxLife) {
-            p.el.remove();
-            ps.splice(i, 1);
-          }
-        }
-        rafRef.current = requestAnimationFrame(tick);
+      let next = 0;
+      let lastEmit = -Infinity;
+      function onMove(e) {
+        const now = e.timeStamp || performance.now();
+        if (now - lastEmit < LEAF_SPAWN_MS) return;
+        lastEmit = now;
+        const slot = pool[next];
+        next = (next + 1) % LEAF_POOL;
+        if (slot.anim) slot.anim.cancel();
+        const {
+          kfs,
+          duration
+        } = leafKeyframes(e.clientX, e.clientY);
+        slot.anim = slot.el.animate(kfs, {
+          duration,
+          easing: "linear",
+          fill: "none"
+        });
       }
-      rafRef.current = requestAnimationFrame(tick);
-      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mousemove", onMove, {
+        passive: true
+      });
       return () => {
         window.removeEventListener("mousemove", onMove);
-        cancelAnimationFrame(rafRef.current);
-        particlesRef.current.forEach(p => p.el.remove());
-        particlesRef.current = [];
+        pool.forEach(s => {
+          if (s.anim) s.anim.cancel();
+          s.el.remove();
+        });
       };
-    }, [enabled]);
+    }, []);
     return /*#__PURE__*/React.createElement("div", {
       ref: layerRef,
-      className: "leaf-layer"
+      className: "leaf-layer",
+      "aria-hidden": "true"
     });
   }
 
@@ -219,7 +226,7 @@
   }
 
   // ─────────── 2½. Idle garden ───────────
-  // After 10s of stillness, leafy vector plants grow slowly up from the bottom
+  // After 60s of stillness, leafy vector plants grow slowly up from the bottom
   // edge in irregular packs and sway in a gentle breeze. The moment the visitor
   // moves, types, scrolls or taps, the whole garden retreats back into the soil.
   //
@@ -477,8 +484,8 @@
       swayDur: rfloat(4, 8),
       swayDelay: -rfloat(0, 8),
       swayDeg: rfloat(1.2, 3),
-      growDur: rfloat(6, 13),
-      growDelay: rfloat(0, 8),
+      growDur: rfloat(30, 65),
+      growDelay: rfloat(0, 40),
       retreatDur: rfloat(0.9, 1.8),
       retreatDelay: rfloat(0, 0.7),
       // Direction + amount each plant leans as it wilts, so a clump folds down
@@ -513,14 +520,31 @@
     // animation so it never plays on the initial (never-grown) render — plants
     // should only wilt back down after they've actually risen.
     const hasGrownRef = useRef(false);
+    const activeRef = useRef(false);
+    const gardenRef = useRef(null);
+
+    // Snapshot each plant's current (mid-animation) transform + opacity into
+    // CSS vars, so the wilt starts from exactly where growth was interrupted
+    // instead of snapping to full height first.
+    const retreat = () => {
+      if (activeRef.current && gardenRef.current) {
+        gardenRef.current.querySelectorAll(".idle-plant-reveal").forEach(el => {
+          const cs = getComputedStyle(el);
+          el.style.setProperty("--wilt-from", cs.transform);
+          el.style.setProperty("--wilt-from-op", cs.opacity);
+        });
+      }
+      activeRef.current = false;
+      setActive(false);
+    };
 
     // ###### IDLE WATCH ######
-    // Re-arm a 20s timer on any interaction; firing it grows the garden. Any
+    // Re-arm a 60s timer on any interaction; firing it grows the garden. Any
     // interaction while grown retreats it. Backgrounded tabs retreat immediately.
     useEffect(() => {
       if (!enabled) return;
       if (paused) {
-        setActive(false);
+        retreat();
         return;
       }
       let timer;
@@ -528,17 +552,18 @@
         clearTimeout(timer);
         timer = setTimeout(() => {
           hasGrownRef.current = true;
+          activeRef.current = true;
           setActive(true);
-        }, 20000);
+        }, 60000);
       };
       const onActivity = () => {
-        setActive(false);
+        retreat();
         arm();
       };
       const onVisibility = () => {
         if (document.hidden) {
           clearTimeout(timer);
-          setActive(false);
+          retreat();
         } else {
           arm();
         }
@@ -573,7 +598,8 @@
     if (!enabled) return null;
     return /*#__PURE__*/React.createElement("div", {
       className: "idle-garden",
-      "aria-hidden": "true"
+      "aria-hidden": "true",
+      ref: gardenRef
     }, plants.map((p, i) => /*#__PURE__*/React.createElement("div", {
       key: i,
       className: "idle-plant" + (active ? " grown" : hasGrownRef.current ? " retreating" : ""),
@@ -1133,17 +1159,17 @@
           setAsciiMode("text");
         }
       } else if (cmd === "about") {
-        print("Cristian Gabriel. Software developer, Bucharest, RO.");
+        print("Cristian Gabriel. Creative technologist & design engineer, Bucharest, RO.");
         print("Works mostly with Java + Spring Boot. Likes plants.");
       } else if (cmd === "projects") {
-        print("  1. Impostor            · social party game (live)");
-        print("  2. Loopretto           · transcription tool for musicians");
-        print("  3. QuickPaste          · Chrome extension for clip-collecting");
-        print("  4. Trendalizer         · keyword interest grapher");
-        print("  5. Furniture Boutique  · landing page");
+        // Keep in the same order as the Projects page (src/pages.jsx).
+        [["Vatra", "text-based survival game (live)"], ["Light & Matter", "handmade lamp portfolio"], ["QuickPaste", "Chrome extension for clip-collecting"], ["Impostor", "social party game (live)"], ["tapedeck.local", "local-first audio extractor"], ["hinata", "coffee bar concept site"], ["VERS", "coffee roastery concept site"], ["AETHR", "3D design house concept site"], ["seperformancearts", "fire and flow performer site"], ["RetroRadar", "vintage audio buying assistant"], ["FourChess", "chess for four players"], ["PDF Compressor", "desktop PDF shrinker"], ["Loopretto", "transcription tool for musicians"], ["Stanley Van Adventures", "van camping YouTube channel"],
+        // ["Trendalizer", "keyword interest grapher"],
+        ["Instrumental Music", "pieces I write and record"]].forEach(([name, desc], i) => print(`${String(i + 1).padStart(3)}. ${name.padEnd(22)} · ${desc}`));
       } else if (cmd === "stack") {
         print("Java · Spring Boot · Thymeleaf · PostgreSQL · MySQL");
         print("Linux · Git · GitHub · HTML · CSS · JS · Bootstrap");
+        print("Claude Code · DaVinci Resolve · Ableton Live");
       } else if (cmd === "contact") {
         print("email   : me@cristiangabriel.dev", "ok");
         print("github  : github.com/cristiangabriel88", "ok");
