@@ -1591,6 +1591,8 @@ a.timeline-year:hover {
   }
   /* Meta strip wraps instead of squeezing three columns side by side. */
   .hero-meta { flex-wrap: wrap; gap: 22px 36px; }
+  /* Same 48px gap below the pixel divider as above it (the divider's own margin). */
+  .pixel-divider + .hero-meta { margin-top: 0; }
   .footer { left: 18px; bottom: 18px; }
   .botanical.home, .botanical.about, .botanical.projects { opacity: 0.3; max-width: 70vw; }
 }
