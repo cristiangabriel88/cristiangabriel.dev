@@ -496,7 +496,7 @@
         tagline:
           "A YouTube channel of wordless, slow-paced van camping in a 1993 VW T4. Rain, fog, forest paths and tea brewed in the van, with nature doing all the talking.",
         tech: ["DaVinci Resolve", "Color grading", "Ableton Live", "Sound design"],
-        url: "stanley/",
+        url: "stanleyvanadventures/",
         internal: true,
         cta: "See the project",
         externalLinks: [
@@ -566,15 +566,25 @@
     window.open(url, "_blank", "noopener,noreferrer");
   };
   function ProjectCard({ project, index }) {
+    // Cards with their own outbound links (e.g. "Watch on YouTube") can't be one
+    // big <a>: links can't nest. The card becomes a <div> with an invisible link
+    // stretched over it, and the outbound links are real <a>s sitting above it,
+    // so they open the destination directly (and the app, on phones).
+    const stretched = !!(project.url && project.externalLinks);
+    // Internal pages open in the same tab so browser back returns here.
+    const target = project.url && !project.internal ? "_blank" : undefined;
+    const rel = project.url && !project.internal ? "noopener noreferrer" : undefined;
     return React.createElement(
-      project.url ? "a" : "div",
+      project.url && !stretched ? "a" : "div",
       {
         className: "project-card",
-        href: project.url || undefined,
-        // Internal pages open in the same tab so browser back returns here.
-        target: project.url && !project.internal ? "_blank" : undefined,
-        rel: project.url && !project.internal ? "noopener noreferrer" : undefined,
+        href: !stretched ? project.url || undefined : undefined,
+        target: !stretched ? target : undefined,
+        rel: !stretched ? rel : undefined,
       },
+      stretched ? (
+        <a className="project-card-link" href={project.url} target={target} rel={rel} aria-label={project.name + ": " + project.cta} />
+      ) : null,
       project.thumb ? (
         <div className="project-thumb">
           <img
@@ -625,24 +635,18 @@
               {project.cta}
               <span className="arrow">→</span>
             </span>
-            {project.externalLinks.map((c) => {
-              const open = openExternal(c.url);
-              return (
-                <span
-                  key={c.label}
-                  className="project-cta"
-                  role="link"
-                  tabIndex={0}
-                  onClick={open}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") open(e);
-                  }}
-                >
-                  {c.label}
-                  <span className="arrow">→</span>
-                </span>
-              );
-            })}
+            {project.externalLinks.map((c) => (
+              <a
+                key={c.label}
+                className="project-cta project-cta-out"
+                href={c.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {c.label}
+                <span className="arrow">→</span>
+              </a>
+            ))}
           </div>
         )}
         {project.ctas && (

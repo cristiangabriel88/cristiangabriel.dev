@@ -8,3 +8,13 @@
   from = "/mame/*"
   to = "/hinata/:splat"
   status = 301
+
+# stanley/ was renamed to stanleyvanadventures/; keep old links working.
+[[redirects]]
+  from = "/stanley/*"
+  to = "/stanleyvanadventures/:splat"
+  status = 301
+[[redirects]]
+  from = "/stanley"
+  to = "/stanleyvanadventures/"
+  status = 301

@@ -3,15 +3,15 @@
   Stanley Van Adventures: media pipeline.
 
   Reads full-quality masters from stanley-src/ (gitignored) and writes the
-  optimised files the page serves into stanley/media/, plus a manifest at
-  stanley/data/media.js with each image's size and base colour, so the page
+  optimised files the page serves into stanleyvanadventures/media/, plus a manifest at
+  stanleyvanadventures/data/media.js with each image's size and base colour, so the page
   can reserve space and avoid layout shift.
 
-    stanley-src/stills/<slug>.jpg|png        -> stanley/media/stills/<slug>-<w>.avif|webp
-    stanley-src/films/<videoId>.jpg          -> stanley/media/films/<videoId>-<w>.avif|webp
-    stanley-src/grades/<slug>.before.jpg     -> stanley/media/grades/<slug>.before-<w>.avif|webp
+    stanley-src/stills/<slug>.jpg|png        -> stanleyvanadventures/media/stills/<slug>-<w>.avif|webp
+    stanley-src/films/<videoId>.jpg          -> stanleyvanadventures/media/films/<videoId>-<w>.avif|webp
+    stanley-src/grades/<slug>.before.jpg     -> stanleyvanadventures/media/grades/<slug>.before-<w>.avif|webp
     stanley-src/grades/<slug>.after.jpg         (before and after must be the same size)
-    stanley-src/sounds/<slug>.wav|flac|mp3|m4a -> stanley/media/sounds/<slug>.m4a + waveform peaks
+    stanley-src/sounds/<slug>.wav|flac|mp3|m4a -> stanleyvanadventures/media/sounds/<slug>.m4a + waveform peaks
                                                 (sounds need ffmpeg on PATH)
 
   Usage:  npm run stanley-media            (only rebuilds what changed)
@@ -24,8 +24,8 @@ const sharp = require("sharp");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "stanley-src");
-const OUT = path.join(ROOT, "stanley", "media");
-const MANIFEST = path.join(ROOT, "stanley", "data", "media.js");
+const OUT = path.join(ROOT, "stanleyvanadventures", "media");
+const MANIFEST = path.join(ROOT, "stanleyvanadventures", "data", "media.js");
 const WIDTHS = [640, 1280, 1920, 2560];
 const OG_SOURCE = "stills/hero-reeds";
 const FORCE = process.argv.includes("--force");
@@ -120,7 +120,7 @@ function sound(file) {
     Object.entries(media).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n") +
     "\n};\n";
   fs.writeFileSync(MANIFEST, body.replace(/\r\n/g, "\n"));
-  console.log(`\nwrote ${Object.keys(media).length} entries to stanley/data/media.js`);
+  console.log(`\nwrote ${Object.keys(media).length} entries to stanleyvanadventures/data/media.js`);
 })().catch((e) => {
   console.error(e.message);
   process.exit(1);

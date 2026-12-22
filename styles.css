@@ -1060,6 +1060,10 @@ a.timeline-year:hover {
   column-gap: 18px;
 }
 .project-ctas .project-cta { cursor: pointer; }
+/* Stretched card link (cards that carry their own outbound links). */
+.project-card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.project-card-link:focus-visible { outline: 2px solid var(--forest); outline-offset: -2px; }
+.project-cta-out { position: relative; z-index: 2; text-decoration: none; }
 .project-card:hover .project-ctas .project-cta .arrow { transform: none; }
 .project-card:hover .project-ctas .project-cta:hover .arrow,
 .project-ctas .project-cta:focus-visible .arrow { transform: translateX(5px); }
