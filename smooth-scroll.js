@@ -14,16 +14,24 @@
   'use strict';
   if (!window.requestAnimationFrame) return;
 
-  // Higher = snappier. ~5 gives a long, soft glide that still feels responsive.
-  const STIFFNESS = 5;
-  // Scales each wheel notch a touch so the glide covers a natural distance.
-  const WHEEL_MULT = 1.05;
+  // How fast the page catches up with the wheel, per second. Higher is
+  // snappier; ~8 starts instantly and settles in about 0.4s.
+  const RESPONSE = 8;
+  // One notch moves the page the same distance as the native wheel.
+  const WHEEL_MULT = 1;
 
   let target = 0;
   let current = 0;
   let lastSet = -1;
-  let raf = 0;
   let lastTime = 0;
+  let frameDt = 1 / 60; // measured screen frame interval, updated as we run
+  let raf = 0;
+
+  // Land every frame on a whole device pixel, so motion never shimmers
+  // between pixels, and never let the tail crawl slower than one device
+  // pixel per frame: the glide ends in even single steps, then stops.
+  const px = () => 1 / (window.devicePixelRatio || 1);
+  const snap = (v) => Math.round(v / px()) * px();
 
   const maxScroll = () =>
     Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -53,18 +61,27 @@
   }
 
   function frame(now) {
-    const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
+    // Use the frame's own vsync timestamp, never performance.now(): sampling
+    // at irregular moments is what makes a glide wobble.
+    if (lastTime) {
+      const d = (now - lastTime) / 1000;
+      if (d > 0.002 && d < 0.05) frameDt = d;
+    }
+    const dt = frameDt;
     lastTime = now;
     target = clamp(target);
-    current += (target - current) * (1 - Math.exp(-STIFFNESS * dt));
-    if (Math.abs(target - current) < 0.4) current = target;
-    lastSet = Math.round(current);
-    window.scrollTo(0, current);
-    if (current === target) {
-      raf = 0;
-      return;
-    }
-    raf = requestAnimationFrame(frame);
+
+    const diff = target - current;
+    const dir = Math.sign(diff);
+    let step = diff * (1 - Math.exp(-RESPONSE * dt));
+    if (Math.abs(step) < px()) step = dir * px();
+    if (Math.abs(step) >= Math.abs(diff)) step = diff;
+    current += step;
+
+    const y = current === target ? target : snap(current);
+    lastSet = Math.round(y);
+    window.scrollTo(0, y);
+    raf = current === target ? 0 : requestAnimationFrame(frame);
   }
 
   function onWheel(e) {
@@ -79,7 +96,7 @@
     e.preventDefault();
     if (!raf) {
       current = target = window.scrollY;
-      lastTime = performance.now();
+      lastTime = 0;
       raf = requestAnimationFrame(frame);
     }
     target = clamp(target + dy * WHEEL_MULT);
@@ -90,6 +107,16 @@
   function onScroll() {
     if (raf && Math.abs(window.scrollY - lastSet) > 2) stop();
   }
+
+  // Learn the screen's refresh interval up front so even the first glide
+  // starts with the right step size on 120/144Hz displays.
+  (function probe(n, prev) {
+    requestAnimationFrame((t) => {
+      const d = (t - prev) / 1000;
+      if (prev && d > 0.002 && d < 0.05) frameDt = d;
+      if (n > 0) probe(n - 1, t);
+    });
+  })(10, 0);
 
   window.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('scroll', onScroll, { passive: true });
