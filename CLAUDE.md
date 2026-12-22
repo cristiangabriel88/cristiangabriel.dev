@@ -20,7 +20,7 @@ skip the build, your edits won't show up live.
 - `npm run watch` — auto-rebuild on save while developing.
 - `npm run verify` — fails if any root `*.js` is out of sync with its source.
 - Plain-JS files are NOT part of the build and ARE edited directly:
-  `site-content.js`, `sound.js`, `forest-adventure.js`.
+  `site-content.js`, `sound.js`, `smooth-scroll.js`, `forest-adventure.js`.
 - **Auto-build hook (local):** `.claude/settings.json` runs `.claude/build-on-jsx.js`
   after any `src/*.jsx` edit, so Claude Code sessions rebuild automatically. It is
   committed (shared across machines) and only fires inside Claude Code — if you edit `src/*.jsx`
