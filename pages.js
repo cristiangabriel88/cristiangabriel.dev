@@ -370,9 +370,8 @@
       name: "Stanley Van Adventures",
       tagline: "A YouTube channel of wordless, slow-paced van camping in a 1993 VW T4. Rain, fog, forest paths and tea brewed in the van, with nature doing all the talking.",
       tech: ["DaVinci Resolve", "Color grading", "Ableton Live", "Sound design"],
-      url: "stanleyvanadventures/",
-      internal: true,
-      cta: "See the project",
+      url: "https://stanleyvanadventures.com/",
+      cta: "Visit the site",
       externalLinks: [{
         label: "Watch on YouTube",
         url: "https://www.youtube.com/@stanley_van_adventures"

@@ -9,12 +9,20 @@
   to = "/hinata/:splat"
   status = 301
 
-# stanley/ was renamed to stanleyvanadventures/; keep old links working.
+# The Stanley page moved to its own domain; keep old links working.
 [[redirects]]
   from = "/stanley/*"
-  to = "/stanleyvanadventures/:splat"
+  to = "https://stanleyvanadventures.com/:splat"
   status = 301
 [[redirects]]
   from = "/stanley"
-  to = "/stanleyvanadventures/"
+  to = "https://stanleyvanadventures.com/"
+  status = 301
+[[redirects]]
+  from = "/stanleyvanadventures/*"
+  to = "https://stanleyvanadventures.com/:splat"
+  status = 301
+[[redirects]]
+  from = "/stanleyvanadventures"
+  to = "https://stanleyvanadventures.com/"
   status = 301
