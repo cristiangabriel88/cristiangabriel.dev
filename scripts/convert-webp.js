@@ -1,28 +1,22 @@
-// One-off: convert project thumbnails and botanical backgrounds to WebP.
+// Convert image masters to the WebP files the site serves.
 // Run from repo root:
-//   npm install --no-save sharp
 //   node scripts/convert-webp.js
-// Originals are kept in place; .webp siblings are written next to them.
+// Masters live in assets-src/ (not published); outputs go to resources/images/.
 
 const sharp = require('sharp');
 const fs = require('fs');
 const path = require('path');
 
+// [master, output]
 const targets = [
-  'resources/images/Projects/impostorGame.png',
-  'resources/images/Projects/Looptube.png',
-  'resources/images/Projects/Trendalizer.png',
-  'resources/images/Projects/QuickPaste/ScreenShot2.jpg',
-  'resources/images/projects.png',
-  'resources/images/about.png',
-  'resources/images/home.png',
-  'resources/images/contact2.png',
+  ['assets-src/home.png',     'resources/images/home.webp'],
+  ['assets-src/about.png',    'resources/images/about.webp'],
+  ['assets-src/contact2.png', 'resources/images/contact2.webp'],
 ];
 
 (async () => {
-  for (const src of targets) {
+  for (const [src, out] of targets) {
     if (!fs.existsSync(src)) { console.warn(`skip (missing): ${src}`); continue; }
-    const out = src.replace(/\.(png|jpg|jpeg)$/i, '.webp');
     const meta = await sharp(src).metadata();
     const longest = Math.max(meta.width, meta.height);
     let img = sharp(src);

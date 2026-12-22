@@ -266,15 +266,15 @@
       tech: ["HTML", "CSS", "JavaScript"],
       url: "https://playvatra.com/",
       cta: "Play the game",
-      thumb: "resources/images/Projects/vatra.jpg",
+      thumb: "resources/images/Projects/vatra.webp",
       thumbLabel: "VATRA · LIVE"
     }, {
       name: "Light & Matter",
       tagline: "A single-page portfolio for the handmade lamps I build from driftwood, walnut and salvaged engine parts.",
       tech: ["HTML", "CSS", "JavaScript"],
-      url: "light-and-matter.html",
+      url: "light-and-matter/",
       cta: "See the project",
-      thumb: "resources/images/Projects/light-and-matter.jpg",
+      thumb: "resources/images/Projects/light-and-matter.webp",
       thumbLabel: "LIGHT & MATTER"
     }, {
       name: "QuickPaste",
@@ -298,7 +298,7 @@
       tech: ["Python", "Flask", "yt-dlp"],
       url: "tapedeck/tapedeck.html",
       cta: "See the project",
-      thumb: "resources/images/Projects/02-queue-working.png",
+      thumb: "resources/images/Projects/02-queue-working.webp",
       thumbLabel: "TAPEDECK.LOCAL",
       thumbFit: "contain"
     }, {
@@ -376,7 +376,7 @@
         label: "Watch on YouTube",
         url: "https://www.youtube.com/@stanley_van_adventures"
       }],
-      thumb: "resources/images/Projects/stanley-van-adventures.jpg",
+      thumb: "resources/images/Projects/stanley-van-adventures.webp",
       thumbLabel: "STANLEY VAN ADVENTURES"
     },
     // {

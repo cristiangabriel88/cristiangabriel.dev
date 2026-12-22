@@ -1,5 +1,5 @@
 node_modules/
-package-lock.json
+dist/
 
-# Stanley page source masters (large); optimised outputs live in stanley/media
+# Local-only image masters (large, never published)
 stanley-src/

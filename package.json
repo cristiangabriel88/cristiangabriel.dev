@@ -2,19 +2,16 @@
   "name": "cristiangabriel.dev",
   "version": "1.0.0",
   "description": "",
-  "main": "forest-adventure.js",
-  "dependencies": {
-    "detect-libc": "^2.1.2",
-    "semver": "^7.8.0",
-    "sharp": "^0.34.5"
-  },
   "devDependencies": {
     "@babel/cli": "^7.28.6",
     "@babel/core": "^7.29.0",
     "@babel/preset-react": "^7.28.5",
     "babel-plugin-transform-react-createelement-to-jsx": "^1.1.0",
+    "detect-libc": "^2.1.2",
     "opentype.js": "^2.0.0",
-    "prettier": "^3.8.3"
+    "prettier": "^3.8.3",
+    "semver": "^7.8.0",
+    "sharp": "^0.34.5"
   },
   "scripts": {
     "build": "node scripts/build.js",
@@ -22,9 +19,7 @@
     "verify": "node scripts/build.js --check",
     "feed": "node scripts/build-feed.js",
     "format": "prettier --write \"src/*.jsx\"",
-    "card": "node scripts/make-og-card.js",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "stanley-media": "node scripts/stanley-media.js"
+    "card": "node scripts/make-og-card.js"
   },
   "repository": {
     "type": "git",

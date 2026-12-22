@@ -22,8 +22,8 @@ skip the build, your edits won't show up live.
 - Plain-JS files are NOT part of the build and ARE edited directly:
   `site-content.js`, `sound.js`, `forest-adventure.js`.
 - **Auto-build hook (local):** `.claude/settings.json` runs `.claude/build-on-jsx.js`
-  after any `src/*.jsx` edit, so Claude Code sessions rebuild automatically. This is
-  local-only (gitignored) and only fires inside Claude Code — if you edit `src/*.jsx`
+  after any `src/*.jsx` edit, so Claude Code sessions rebuild automatically. It is
+  committed (shared across machines) and only fires inside Claude Code — if you edit `src/*.jsx`
   by hand in another editor, you still run `npm run build` yourself.
 - Line endings are pinned to LF via `.gitattributes`; the build also forces LF output,
   so rebuilds are byte-stable and don't churn cache-busting hashes.
@@ -36,14 +36,20 @@ Netlify's root build does not rebuild it. See `aethr-src/README.md`.
 
 ## Deploy
 
-Static site, deployed by **drag-and-drop of this folder onto Netlify**. Netlify detects
-`package.json` and runs `npm run build` itself; `netlify.toml` tells it to publish the
-project root (`.`), since there is no `dist/`. Still run the build **locally first** so
-the committed root `*.js` stay current.
+`npm run build` ends by assembling **`dist/`** (`scripts/build-dist.js`): a copy of only
+the runtime files (`index.html`, `404.html`, root `*.js`/`*.css`, `vendor/`, `resources/`,
+`favicon.svg`, `robots.txt`, `sitemap.xml`, `feed.xml`, `_headers`, `_redirects`, the
+project subfolders and `archive/old design/`). `dist/` is gitignored. Nothing outside it is
+published, so `src/`, `scripts/`, notes and `node_modules/` stay private.
 
-The live site only needs: `index.html`, root `*.js`, `vendor/`, `*.css`, `resources/`,
-`favicon.svg`, `robots.txt`, `sitemap.xml`, and the project subfolders. `node_modules/`,
-`src/`, and `scripts/` are not used at runtime (fine to upload, just larger).
+- **Deploy:** run `npm run build`, then drag the **`dist/`** folder onto Netlify.
+  (`netlify.toml` also sets `publish = "dist"` for builds Netlify runs itself.)
+- **New project folder?** Add it to `DIRS` in `scripts/build-dist.js`, or it won't ship.
+- Redirects live in `_redirects`; headers (CSP, caching) in `_headers`.
+- Image masters that are not served live in `assets-src/`; `scripts/convert-webp.js`
+  turns them into the WebP files in `resources/images/`.
+- `archive/old design/` is the 2023 site, linked from the "2023" entry of the About
+  timeline. It is self-contained (its own `resources/`); keep it that way.
 
 ## Domain & sharing
 

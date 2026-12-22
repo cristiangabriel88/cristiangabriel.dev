@@ -14,6 +14,7 @@ const crypto = require('crypto');
 const { toCreate, normalize } = require('./jsx-tools');
 const { ENTRIES } = require('./jsx-entries');
 const { writeFeed } = require('./build-feed');
+const { buildDist } = require('./build-dist');
 
 const ROOT = path.resolve(__dirname, '..');
 const CHECK = process.argv.includes('--check');
@@ -60,3 +61,7 @@ console.log('stamped cache-busting hashes in index.html');
 // ---- RSS feed (rec 6.7): regenerate feed.xml from the changelog ----
 writeFeed();
 console.log('built feed.xml');
+
+// ---- dist/: copy only the runtime files into the publish folder ----
+buildDist();
+console.log('assembled dist/');
