@@ -1574,7 +1574,23 @@ a.timeline-year:hover {
   .nav-btn { padding: 8px 14px; font-size: 14px; }
   .hero { padding-top: 80px; min-height: auto; }
   .tech-grid { grid-template-columns: repeat(2, 1fr); }
-  .project-card { grid-template-columns: 1fr; gap: 18px; }
+  /* minmax(0, 1fr): let the column shrink to the screen instead of growing to
+     fit a long unbreakable row (the multi-CTA cards used to overflow). */
+  .project-card { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .project-body { min-width: 0; }
+  .project-ctas { flex-wrap: wrap; white-space: normal; }
+  .project-ctas .project-cta { white-space: nowrap; }
+  /* Typewriter tagline may wrap to two lines; the height stays locked at two
+     lines so the hero still doesn't jump as it types and deletes. */
+  .tagline {
+    display: block;
+    white-space: normal;
+    width: auto;
+    height: 64px;
+    font-size: 20px;
+  }
+  /* Meta strip wraps instead of squeezing three columns side by side. */
+  .hero-meta { flex-wrap: wrap; gap: 22px 36px; }
   .footer { left: 18px; bottom: 18px; }
   .botanical.home, .botanical.about, .botanical.projects { opacity: 0.3; max-width: 70vw; }
 }
