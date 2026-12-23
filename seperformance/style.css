@@ -24,6 +24,10 @@ body.reveal-ready [data-reveal].in{opacity:1;transform:none;}
 
 /* ===== Nav solid-on-scroll ===== */
 body.nav-solid #site-nav{background:rgba(21,17,13,.82)!important;backdrop-filter:blur(18px) saturate(1.2)!important;-webkit-backdrop-filter:blur(18px) saturate(1.2)!important;box-shadow:0 10px 40px rgba(0,0,0,.45)!important;border-bottom:1px solid rgba(255,140,70,.14)!important;}
+/* While the nav sits over the playing hero video, skip the live backdrop blur: re-blurring
+   every video frame during scroll is what made Safari / macOS stutter. The top of the clip is
+   already faded dark, so it reads the same; the blur comes back once you are past the hero. */
+body.nav-over-video #site-nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 
 /* ===== Keyframes ===== */
 @keyframes emberRise{0%{transform:translateY(0) translateX(0);opacity:0;}12%{opacity:.9;}90%{opacity:.5;}100%{transform:translateY(-120vh) translateX(var(--dx,20px));opacity:0;}}
@@ -131,7 +135,7 @@ body.nav-solid #site-nav{background:rgba(21,17,13,.82)!important;backdrop-filter
 .seg.is-active{background:linear-gradient(135deg,#ffce5a,#ff5a1f);color:#0b0908;}
 
 /* ===== Scroll progress fuse ===== */
-#scroll-fuse{position:fixed;top:0;left:0;height:2px;width:0;z-index:130;background:linear-gradient(90deg,#ff5a1f 0%,#ffce5a 100%);box-shadow:0 0 10px rgba(255,90,31,.85),0 0 4px #ffce5a;border-radius:0 2px 2px 0;will-change:width;pointer-events:none;}
+#scroll-fuse{position:fixed;top:0;left:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 50%;z-index:130;background:linear-gradient(90deg,#ff5a1f 0%,#ffce5a 100%);box-shadow:0 0 10px rgba(255,90,31,.85),0 0 4px #ffce5a;border-radius:0 2px 2px 0;will-change:transform;pointer-events:none;}
 
 /* ===== Mobile menu overlay ===== */
 .mobile-menu{position:fixed;inset:0;z-index:120;background:rgba(18,14,11,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;flex-direction:column;padding:24px clamp(20px,6vw,48px);}
@@ -148,7 +152,9 @@ body.nav-solid #site-nav{background:rgba(21,17,13,.82)!important;backdrop-filter
 #hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;}
 #hero-media{position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;background:#15110d;overflow:hidden;}
 .hero-media-cap{position:relative;width:100%;height:100%;max-width:1640px;overflow:hidden;}
-#hero-video{position:absolute;inset:0;will-change:transform;}
+#hero-video{position:absolute;inset:0;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden;}
+#hero-content{will-change:transform,opacity;}
+#hero{contain:layout paint;}
 #hero-content{position:relative;z-index:3;max-width:1100px;width:100%;margin:0 auto;padding:clamp(96px,16vh,170px) clamp(20px,5vw,48px) 0;text-align:center;}
 .hero-title{margin:0;font-family:'Syne',sans-serif;font-weight:700;line-height:1;letter-spacing:-.01em;font-size:clamp(30px,6.2vw,78px);text-wrap:balance;text-shadow:0 2px 44px rgba(0,0,0,.7),0 0 80px rgba(0,0,0,.4);}
 .hero-scroll{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;color:#b9b0a4;}

@@ -386,7 +386,7 @@
         tech: ["Chrome API", "JavaScript"],
         url: "Quickpaste/quickpaste.html",
         cta: "See the project",
-        thumb: "resources/images/Projects/QuickPaste/small-promo-title.webp",
+        thumb: "resources/images/Projects/quickpaste.webp",
         thumbLabel: "QUICKPASTE",
       },
       {

@@ -91,8 +91,9 @@
       <!-- single native-looping video: clip is a ping-pong (start≈end frame) so loop is seamless -->
       <div id="hero-video">
         <video class="hero-layer is-on" autoplay muted loop playsinline preload="auto">
-          <source src="loop_pingpong.webm" type="video/webm">
+          <!-- H.264 first: hardware-decoded on every Mac (VP9 is CPU-decoded there and stutters while scrolling) -->
           <source src="loop_pingpong.mp4" type="video/mp4">
+          <source src="loop_pingpong.webm" type="video/webm">
         </video>
       </div>
       <!-- dark frame: gentle fade to black on the sides and lower part -->
@@ -576,6 +577,14 @@ class Component extends DCLogic {
       video.addEventListener('canplay', play, { once: true });
       video.addEventListener('loadeddata', play, { once: true });
       play();
+      // Stop decoding the hero clip once it is scrolled out of view, so the rest of the
+      // page scrolls without the video competing for the GPU/decoder.
+      if ('IntersectionObserver' in window) {
+        this._heroIo = new IntersectionObserver((entries) => {
+          entries.forEach(e => { if (e.isIntersecting) play(); else video.pause(); });
+        });
+        this._heroIo.observe(stage);
+      }
     }
     if (this.reduce) {
       // respect reduced-motion for scroll/parallax effects, but leave the ambient hero loop running
@@ -591,6 +600,10 @@ class Component extends DCLogic {
         syncTouch: false,       // keep native iOS/Android momentum - it already feels right
         touchMultiplier: 1.5
       });
+      // Drive the hero parallax from Lenis' own frame (same rAF that moves the page), so the
+      // video/title never trail the content by a frame. The native 'scroll' event arrives a
+      // frame late and caused visible judder, especially on Safari / ProMotion displays.
+      this.lenis.on('scroll', (l) => this._applyScroll(l.animatedScroll));
       const raf = (time) => { if (this.lenis) { this.lenis.raf(time); this._rafId = requestAnimationFrame(raf); } };
       this._rafId = requestAnimationFrame(raf);
     };
@@ -631,26 +644,45 @@ class Component extends DCLogic {
     if (this._rafId) cancelAnimationFrame(this._rafId);
     if (this.lenis) { this.lenis.destroy(); this.lenis = null; }
     if (this._io) this._io.disconnect();
+    if (this._heroIo) this._heroIo.disconnect();
+    if (this._scrollRaf) cancelAnimationFrame(this._scrollRaf);
     if (this._safety) clearTimeout(this._safety);
   }
 
   _onScroll(){
-    const y = window.scrollY || window.pageYOffset;
-    document.body.classList.toggle('nav-solid', y > 40);
-    // burning-fuse progress bar
-    const fuse = document.getElementById('scroll-fuse');
-    if (fuse) {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      fuse.style.width = (max > 0 ? Math.min(1, y / max) * 100 : 0) + '%';
-    }
+    // With Lenis running, it calls _applyScroll itself inside its rAF (in sync with the page).
+    if (this.lenis) return;
+    // Native scrolling (touch, reduced motion, before Lenis loads): coalesce to one write per frame.
+    if (this._scrollRaf) return;
+    this._scrollRaf = requestAnimationFrame(() => {
+      this._scrollRaf = 0;
+      this._applyScroll(window.scrollY || window.pageYOffset);
+    });
+  }
+
+  _applyScroll(y){
+    // reads first, then writes: no forced layouts mid-frame
+    const vh = window.innerHeight;
+    const max = document.documentElement.scrollHeight - vh;
+    const solid = y > 40, overVideo = y < vh;
+    if (solid !== this._navSolid) { this._navSolid = solid; document.body.classList.toggle('nav-solid', solid); }
+    if (overVideo !== this._navOverVideo) { this._navOverVideo = overVideo; document.body.classList.toggle('nav-over-video', overVideo); }
+    // burning-fuse progress bar: scaleX runs on the compositor (width animated layout every frame)
+    const fuse = this._fuse || (this._fuse = document.getElementById('scroll-fuse'));
+    if (fuse) fuse.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, Math.max(0, y / max)) : 0) + ')';
     if (!this.reduce && (this.props.parallaxHero ?? true)) {
-      const c = document.getElementById('hero-content');
-      const v = document.getElementById('hero-video');
-      if (y < window.innerHeight) {
-        if (c) c.style.transform = 'translateY(' + (y * 0.18) + 'px)';
-        if (c) c.style.opacity = String(Math.max(0, 1 - y / (window.innerHeight * 0.75)));
-        if (v) v.style.transform = 'scale(' + (1 + y / window.innerHeight * 0.12) + ')';
+      const c = this._heroContent || (this._heroContent = document.getElementById('hero-content'));
+      const v = this._heroVideo || (this._heroVideo = document.getElementById('hero-video'));
+      // clamp so a fast fling past the hero still leaves it in its final state, then stop writing
+      const p = Math.min(1, Math.max(0, y / vh));
+      if (p === 1 && this._heroDone) return;
+      this._heroDone = p === 1;
+      const yy = p * vh;
+      if (c) {
+        c.style.transform = 'translate3d(0,' + (yy * 0.18).toFixed(2) + 'px,0)';
+        c.style.opacity = String(Math.max(0, 1 - yy / (vh * 0.75)));
       }
+      if (v) v.style.transform = 'translate3d(0,0,0) scale(' + (1 + p * 0.12).toFixed(4) + ')';
     }
   }
 
