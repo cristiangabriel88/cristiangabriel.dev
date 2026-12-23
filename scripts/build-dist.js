@@ -18,7 +18,7 @@ const ROOT_EXT = /\.(js|css)$/;
 // Folders served as-is (homepage assets + project subpages).
 const DIRS = [
   'vendor', 'resources',
-  'tapedeck', 'Quickpaste', 'hinata', 'vers', 'aethr', 'seperformance', 'light-and-matter',
+  'tapedeck', 'Quickpaste', 'hinata', 'vers', 'aethr', 'offgrid', 'seperformance', 'light-and-matter',
   // The 2023 site, linked from the "2023" entry in the About timeline. Self-contained.
   'archive/old design',
 ];

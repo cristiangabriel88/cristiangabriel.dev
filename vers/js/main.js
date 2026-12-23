@@ -259,9 +259,12 @@
 
   /* Lenis smooth scroll ------------------------------------------------ */
   if (window.Lenis) {
-    lenis = new Lenis({ lerp: .09, smoothWheel: true, syncTouch: false, anchors: { offset: 0 } });
+    // Same feel as cristiangabriel.dev: the page eases toward the wheel at a
+    // response of 8/s (Lenis damps at lerp * 60 per second), driven by Lenis's
+    // own requestAnimationFrame so every step uses the vsync timestamp.
+    // Touch stays native (syncTouch off), like a phone app.
+    lenis = new Lenis({ lerp: 8 / 60, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, autoRaf: true, anchors: { offset: 0 } });
     lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
   }
 
@@ -346,7 +349,7 @@
     if (window.SplitText && title) {
       const s = SplitText.create(title, { type: 'lines,chars', mask: 'lines', linesClass: 'split-line' });
       splits.push(s);
-      tl.from(s.chars, { yPercent: 120, duration: 1.4, ease: 'expo.out', stagger: .025 }, .15);
+      tl.from(s.chars, { yPercent: 145, duration: 1.4, ease: 'expo.out', stagger: .025 }, .15);
     }
     tl.from('.hero__eyebrow, .hero__bottom > *, .hero__scroll, .steam--hero', { y: 26, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .08 }, .55);
     tl.from('.nav > *', { y: -40, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .08, clearProps: 'transform,opacity' }, .4);

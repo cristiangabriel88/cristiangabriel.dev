@@ -1743,6 +1743,7 @@
           ["QuickPaste", "Chrome extension for clip-collecting"],
           ["Impostor", "social party game (live)"],
           ["tapedeck.local", "local-first audio extractor"],
+          ["OFFGRID", "outdoor equipment concept site"],
           ["hinata", "coffee bar concept site"],
           ["VERS", "coffee roastery concept site"],
           ["AETHR", "3D design house concept site"],

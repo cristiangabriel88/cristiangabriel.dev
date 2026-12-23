@@ -302,6 +302,14 @@
       thumbLabel: "TAPEDECK.LOCAL",
       thumbFit: "contain"
     }, {
+      name: "OFFGRID",
+      tagline: "Concept site for a fictional outdoor equipment brand. A scroll-driven product story, a kit configurator, a small journal and a working bag, with hand-drawn product elevations.",
+      tech: ["React", "TypeScript", "GSAP", "Lenis"],
+      url: "offgrid/",
+      cta: "See the concept",
+      thumb: "resources/images/Projects/offgrid.webp",
+      thumbLabel: "OFFGRID · CONCEPT"
+    }, {
       name: "hinata",
       tagline: "Concept site for a fictional Japanese-minimalist coffee bar. Bilingual, with menu, gallery, live opening hours and a scroll-driven story.",
       tech: ["HTML", "CSS", "JavaScript", "GSAP"],

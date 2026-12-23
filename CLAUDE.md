@@ -34,6 +34,13 @@ skip the build, your edits won't show up live.
 `aethr/`; edit `aethr-src/` and run `cd aethr-src && npm run build`, then commit `aethr/`.
 Netlify's root build does not rebuild it. See `aethr-src/README.md`.
 
+## OFFGRID concept project (`offgrid/`)
+
+`offgrid/` is **generated** from `offgrid-src/` (Vite + React + TypeScript + GSAP + Lenis).
+Never hand-edit `offgrid/`; edit `offgrid-src/` and run `cd offgrid-src && npm run build`,
+then commit `offgrid/`. Netlify's root build does not rebuild it. Photo sources and licences
+are in `offgrid-src/IMAGE-CREDITS.md`. See `offgrid-src/README.md`.
+
 ## Deploy
 
 `npm run build` ends by assembling **`dist/`** (`scripts/build-dist.js`): a copy of only
