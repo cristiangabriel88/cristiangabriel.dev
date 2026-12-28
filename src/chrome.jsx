@@ -283,7 +283,47 @@
   }
 
   // ###### TOP NAV ######
+  // On mobile the pill slides out of view while scrolling down and comes back
+  // on any scroll up, so content gets the whole screen. Desktop is unchanged.
+  function useHideOnScroll() {
+    const [hidden, setHidden] = useState(false);
+    useEffect(() => {
+      const mq = window.matchMedia("(max-width: 720px)");
+      let lastY = window.scrollY;
+      let raf = 0;
+      const update = () => {
+        raf = 0;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        // Clamp so iOS rubber-band overscroll at either end isn't read as a scroll.
+        const y = Math.min(Math.max(window.scrollY, 0), Math.max(max, 0));
+        const dy = y - lastY;
+        if (!mq.matches || y < 80) {
+          setHidden(false);
+          lastY = y;
+        } else if (dy > 8) {
+          setHidden(true);
+          lastY = y;
+        } else if (dy < -8) {
+          setHidden(false);
+          lastY = y;
+        }
+      };
+      const onScroll = () => {
+        if (!raf) raf = requestAnimationFrame(update);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      mq.addEventListener("change", onScroll);
+      return () => {
+        window.removeEventListener("scroll", onScroll);
+        mq.removeEventListener("change", onScroll);
+        cancelAnimationFrame(raf);
+      };
+    }, []);
+    return [hidden, setHidden];
+  }
+
   function TopNav({ page, onNav }) {
+    const [hidden, setHidden] = useHideOnScroll();
     const pages = [
       {
         id: "home",
@@ -299,7 +339,11 @@
       },
     ];
     return (
-      <nav className="topnav" aria-label="Primary">
+      <nav
+        className={"topnav" + (hidden ? " is-hidden" : "")}
+        aria-label="Primary"
+        onFocus={() => setHidden(false)}
+      >
         {pages.map((p) => (
           <button
             key={p.id}

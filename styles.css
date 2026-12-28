@@ -1570,7 +1570,17 @@ a.timeline-year:hover {
   .page { padding-left: 0; }
   .page-inner { padding: 60px 18px 80px; margin-left: 0; }
   .sidebar { display: none; }
-  .topnav { top: 16px; right: 16px; }
+  .topnav {
+    top: 16px;
+    right: 16px;
+    transition: transform 420ms var(--ease-fluid), opacity 420ms var(--ease-fluid);
+  }
+  /* Slid up out of view while scrolling down (see useHideOnScroll in chrome.jsx). */
+  .topnav.is-hidden {
+    transform: translateY(calc(-100% - 24px));
+    opacity: 0;
+    pointer-events: none;
+  }
   .nav-btn { padding: 8px 14px; font-size: 14px; }
   .hero { padding-top: 80px; min-height: auto; }
   .tech-grid { grid-template-columns: repeat(2, 1fr); }
