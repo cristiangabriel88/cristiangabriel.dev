@@ -8,7 +8,7 @@ npm run dev      # local dev server
 npm run build    # type-check, then build into ../aethr (commit that folder)
 ```
 
-Netlify does not build this folder; the root `npm run build` only handles the portfolio's JSX.
+Cloudflare does not build this folder; the root `npm run build` only handles the portfolio's JSX.
 Run `npm run build` here after any change and commit `../aethr/`.
 
 ## Structure

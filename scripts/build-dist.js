@@ -46,6 +46,23 @@ function buildDist() {
     }
   }
   for (const d of DIRS) copyDir(path.join(ROOT, d), path.join(DIST, d));
+  writeSecurityTxt();
+}
+
+// RFC 9116 security.txt. Generated (not checked in) so its required Expires
+// field is always one year past the latest deploy and never goes stale.
+function writeSecurityTxt() {
+  const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+  expires.setUTCHours(0, 0, 0, 0);
+  const body = [
+    'Contact: mailto:me@cristiangabriel.dev',
+    `Expires: ${expires.toISOString().replace('.000Z', 'Z')}`,
+    'Preferred-Languages: en, ro',
+    'Canonical: https://cristiangabriel.dev/.well-known/security.txt',
+    '',
+  ].join('\n');
+  fs.mkdirSync(path.join(DIST, '.well-known'), { recursive: true });
+  fs.writeFileSync(path.join(DIST, '.well-known', 'security.txt'), body);
 }
 
 module.exports = { buildDist };

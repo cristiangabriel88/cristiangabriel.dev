@@ -1,0 +1,15 @@
+// Cloudflare deploy config (Workers static assets).
+// Git integration (Workers Builds): build command `npm run build`,
+// deploy command `npx wrangler deploy`. Every push to main redeploys.
+// `npm run build` assembles dist/ (see scripts/build-dist.js); only dist/ is published.
+// _headers and _redirects inside dist/ are applied by Cloudflare.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cristiangabriel-dev",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

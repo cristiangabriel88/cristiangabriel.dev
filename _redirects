@@ -1,6 +1,6 @@
-# Netlify redirects. Lives in the publish folder (copied into dist/ by the build)
-# so it applies however the site is deployed.
-# Docs: https://docs.netlify.com/routing/redirects/
+# Cloudflare redirects (Workers static assets / Pages). Lives in the publish folder
+# (copied into dist/ by the build) so it applies however the site is deployed.
+# Docs: https://developers.cloudflare.com/workers/static-assets/redirects/
 
 # mame/ was renamed to hinata/; keep old links working.
 /mame/*                  /hinata/:splat                              301

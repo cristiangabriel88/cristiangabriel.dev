@@ -9,7 +9,7 @@ npm run build    # type-check, then build into ../offgrid (commit that folder)
 npm run images   # re-download and re-encode the photographs (needs network)
 ```
 
-Netlify does not build this folder; the root `npm run build` only handles the portfolio's JSX.
+Cloudflare does not build this folder; the root `npm run build` only handles the portfolio's JSX.
 Run `npm run build` here after any change and commit `../offgrid/`.
 
 ## Structure

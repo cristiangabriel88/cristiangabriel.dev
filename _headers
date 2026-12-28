@@ -1,5 +1,5 @@
-# Netlify response headers. Applied at the edge with no build step.
-# Docs: https://docs.netlify.com/routing/headers/
+# Cloudflare response headers (Workers static assets / Pages). Copied into dist/ by the build.
+# Docs: https://developers.cloudflare.com/workers/static-assets/headers/
 
 # --- Applied to every response (these never affect how a page renders) ---
 /*
