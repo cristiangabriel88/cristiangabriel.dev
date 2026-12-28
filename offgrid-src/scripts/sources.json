@@ -49,39 +49,6 @@
     "full": true
   },
   {
-    "key": "phil-purpose",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Misty_forest_creek_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Misty_forest_creek_%28Unsplash%29.jpg/500px-Misty_forest_creek_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 6000,
-    "title": "Misty forest creek",
-    "author": "Alex Iby",
-    "license": "CC0 1.0",
-    "source": "Wikimedia Commons",
-    "page": "https://commons.wikimedia.org/wiki/File:Misty_forest_creek_(Unsplash).jpg"
-  },
-  {
-    "key": "phil-long",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Half-frozen_mountain_lake_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Half-frozen_mountain_lake_%28Unsplash%29.jpg/500px-Half-frozen_mountain_lake_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 5982,
-    "title": "Half-frozen mountain lake",
-    "author": "Erik Ringsmuth",
-    "license": "CC0 1.0",
-    "source": "Wikimedia Commons",
-    "page": "https://commons.wikimedia.org/wiki/File:Half-frozen_mountain_lake_(Unsplash).jpg"
-  },
-  {
-    "key": "phil-simple",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Hiking_on_rugged_rocks_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Hiking_on_rugged_rocks_%28Unsplash%29.jpg/500px-Hiking_on_rugged_rocks_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 5616,
-    "title": "Hiking on rugged rocks",
-    "author": "Jake Ingle",
-    "license": "CC0 1.0",
-    "source": "Wikimedia Commons",
-    "page": "https://commons.wikimedia.org/wiki/File:Hiking_on_rugged_rocks_(Unsplash).jpg"
-  },
-  {
     "key": "ridge-cover",
     "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Everything_the_light_touches_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
     "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Everything_the_light_touches_%28Unsplash%29.jpg/500px-Everything_the_light_touches_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",

@@ -25,6 +25,8 @@
   filter: blur(18px); animation: fog 46s ease-in-out infinite alternate;
 }
 .hero.is-away .hero-fog { animation-play-state: paused; }
+/* An animated blur is costly on phone GPUs; the gradients are soft enough on their own. */
+@media (hover: none), (max-width: 699.98px) { .hero-fog { filter: none; animation-duration: 60s; } }
 @keyframes fog { from { transform: translate3d(-5%, 0, 0); } to { transform: translate3d(5%, -2%, 0); } }
 .hero-shade { position: absolute; inset: 0; background: var(--obsidian); opacity: 0; }
 .hero-copy { position: absolute; left: 0; right: 0; bottom: clamp(28px, 6.5vh, 76px); display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
@@ -257,36 +259,9 @@
 .phil-banner-copy { position: absolute; left: 0; right: 0; bottom: clamp(36px, 10svh, 120px); display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 64px; flex-wrap: wrap; }
 .phil-title { font-size: clamp(2.6rem, min(7.2vw, 13svh), 7.4rem); }
 .phil-lede { max-width: 30ch; color: var(--paper-2); padding-bottom: 0.6vw; }
-.phil-body { padding-block: 0; }
-.principle {
-  height: 100svh; min-height: 560px;
-  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); column-gap: 24px; align-items: center;
-  padding-block: calc(var(--nav-h) + 3svh) clamp(32px, 8svh, 96px);
-}
-.principle-photo.img { height: 100%; aspect-ratio: auto; will-change: transform; }
-.principle-photo > img { will-change: transform; }
-.principle-text { display: grid; gap: clamp(14px, 2.4svh, 22px); align-self: end; padding-bottom: 6px; }
-.principle-title { font-size: clamp(2.1rem, min(4.5vw, 8svh), 4.4rem); line-height: 0.98; }
-.principle-text .lead { color: var(--paper-2); max-width: 32ch; }
-.principle-0 .principle-photo { grid-column: 1 / span 7; grid-row: 1; height: 82%; }
-.principle-0 .principle-text { grid-column: 9 / span 4; grid-row: 1; align-self: center; }
-.principle-1 .principle-photo { grid-column: 7 / span 6; grid-row: 1; }
-.principle-1 .principle-text { grid-column: 2 / span 4; grid-row: 1; align-self: center; }
-.principle-2 { grid-template-rows: minmax(0, 1fr) auto; row-gap: clamp(18px, 3.5svh, 40px); }
-.principle-2 .principle-photo { grid-column: 1 / -1; grid-row: 1; }
-.principle-2 .principle-text { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
-.principle-2 .principle-title { grid-column: 1 / span 6; }
-.principle-2 .principle-text .lead { grid-column: 8 / span 5; }
 @media (max-width: 899.98px) {
   .phil-banner-copy { display: grid; gap: 18px; bottom: max(32px, 7svh); }
   .phil-title { font-size: clamp(2.5rem, 12vw, 4rem); }
-  .principle { display: flex; flex-direction: column; align-items: stretch; gap: 22px; padding-block: var(--nav-h) max(32px, 6svh); }
-  .principle-photo.img, .principle .principle-photo { flex: 1 1 auto; min-height: 0; height: auto; margin-inline: calc(var(--gutter) * -1); }
-  .principle-1 .principle-photo { margin-left: 18%; }
-  .principle-text, .principle-2 .principle-text { display: grid; grid-template-columns: 1fr; gap: 12px; align-self: stretch; padding: 0; }
-  .principle-2 .principle-text .lead, .principle-2 .principle-title { grid-column: 1; }
-  .principle-title { font-size: clamp(2rem, 9vw, 2.8rem); }
-  .principle-text .lead { font-size: 1.02rem; }
 }
 
 /* ---------- Field Notes teaser ---------- */

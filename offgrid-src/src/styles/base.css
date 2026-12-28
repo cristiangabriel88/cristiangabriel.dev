@@ -40,8 +40,10 @@ html.locked { overflow: hidden; }
 [data-snap] { scroll-snap-align: start; }
 [data-snap='end'] { scroll-snap-align: end; }
 .snap-mark { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; }
-html.snap-css { scroll-snap-type: y mandatory; }
-html.snap-css [data-snap] { scroll-snap-stop: always; }
+/* Proximity, not mandatory: native momentum carries through and only comes to rest on a
+   screen when it ends near one. Mandatory snapping re-snapped whenever the address bar
+   resized the window, which jolted the page, worst at the bottom. */
+html.snap-css { scroll-snap-type: y proximity; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 body {

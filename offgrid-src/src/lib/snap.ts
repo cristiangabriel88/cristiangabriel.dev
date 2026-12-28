@@ -52,12 +52,12 @@ function measure() {
     if (!align || align === 'none' || !el.getClientRects().length) return;
     const r = el.getBoundingClientRect();
     const top = r.top + window.scrollY;
-    if (align === 'end') {
-      pts.push(top + r.height - h);
-      return;
-    }
-    pts.push(top);
+    // Anything taller than the window (the footer on a short screen) can be read
+    // freely between its two ends, whichever end it is aligned to.
+    if (align === 'end') pts.push(top + r.height - h);
+    else pts.push(top);
     if (r.height > h + 4) {
+      if (align === 'end') pts.push(top);
       pts.push(top + r.height - h);
       fr.push([top, top + r.height - h]);
     }

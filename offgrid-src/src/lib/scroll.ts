@@ -4,6 +4,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { isReduced } from './motion';
 
 gsap.registerPlugin(ScrollTrigger);
+// Phones show and hide their address bar while scrolling, which resizes the window.
+// Re-measuring every trigger on each of those makes the page jump; width changes still refresh.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 let lenis: Lenis | null = null;
 
@@ -30,7 +33,15 @@ export function initScroll() {
     // The site decides about motion itself (footer switch); Lenis must not silently
     // turn every glide into a jump when the system asks for reduced motion.
     respectReducedMotion: false,
-    virtualScroll: ({ event }) => (gate && event.type === 'wheel' ? gate(event as WheelEvent) : true),
+    // When the gate absorbs a wheel event Lenis returns before calling preventDefault,
+    // so the browser would scroll natively underneath the glide and the two would fight
+    // (a visible jitter). Absorbed events are cancelled here instead.
+    virtualScroll: ({ event }) => {
+      if (!gate || event.type !== 'wheel') return true;
+      const pass = gate(event as WheelEvent);
+      if (!pass && event.cancelable) event.preventDefault();
+      return pass;
+    },
   });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis!.raf(t * 1000));

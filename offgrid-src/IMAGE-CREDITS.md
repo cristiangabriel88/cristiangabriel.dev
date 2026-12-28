@@ -13,9 +13,6 @@ are original work made for this project. No photograph is presented as an OFFGRI
 | `closing` | Desert Stargazing | Jamison McAndie | CC0 1.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Desert_Stargazing_(Unsplash).jpg) |
 | `menu` | Heavy fog above a forest | Thomas Griesbeck | CC0 1.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Heavy_fog_above_a_forest_(Unsplash).jpg) |
 | `phil-banner` | Dense fog in the woods | Kash Goudarzi | CC0 1.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dense_fog_in_the_woods_(Unsplash).jpg) |
-| `phil-purpose` | Misty forest creek | Alex Iby | CC0 1.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Misty_forest_creek_(Unsplash).jpg) |
-| `phil-long` | Half-frozen mountain lake | Erik Ringsmuth | CC0 1.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Half-frozen_mountain_lake_(Unsplash).jpg) |
-| `phil-simple` | Hiking on rugged rocks | Jake Ingle | CC0 1.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hiking_on_rugged_rocks_(Unsplash).jpg) |
 | `ridge-cover` | Everything the light touches | Cody Black | CC0 1.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Everything_the_light_touches_(Unsplash).jpg) |
 | `ridge-field` | Sunrise hiking views | Aneta Ivanova | CC0 1.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sunrise_hiking_views_(Unsplash).jpg) |
 | `ridge-fabric` | Independent Textile Factory in Manali India. | Igor Ovsyannykov | CC0 1.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Independent_Textile_Factory_in_Manali_India._(Unsplash).jpg) |
